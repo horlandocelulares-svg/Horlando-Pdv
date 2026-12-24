@@ -1,852 +1,829 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Horlando Celulares - PDV & Assistência</title>
-  <link rel="stylesheet" href="estilo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão Comercial</title>
+    <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="logo">
-        <h2>📱 Horlando</h2>
-        <span>Celulares & Assistência</span>
-      </div>
-      <nav>
-        <button class="nav-btn active" onclick="mudarTela('dashboard', this)">📊 Dashboard</button>
-        <button class="nav-btn" onclick="mudarTela('pdv', this)">🛒 PDV / Vendas</button>
-        <button class="nav-btn" onclick="mudarTela('os', this)">🔧 Assistência (O.S.)</button>
-        <button class="nav-btn" onclick="mudarTela('financeiro', this)">💰 Financeiro & Compras</button>
-
-                <button class="nav-btn" onclick="mudarTela('orcamentos', this)">📝 Orçamentos</button>
-        <button class="nav-btn" onclick="mudarTela('contratos', this)">📄 Contratos</button>
-        <button class="nav-btn" onclick="mudarTela('agenda', this)">📅 Agenda</button>
-
-        <button class="nav-btn" onclick="mudarTela('carne', this)">📑 Carnês / Crediário</button>
-        <button class="nav-btn" onclick="mudarTela('produtos', this)">📦 Produtos</button>
-        <button class="nav-btn" onclick="mudarTela('clientes', this)">👥 Clientes</button>
-        <button class="nav-btn" onclick="mudarTela('catalogo', this)">🌐 Catálogo Online</button>
-        <button class="nav-btn" onclick="mudarTela('editor', this)" style="margin-top:12px; border:1px dashed #38bdf8; color:#38bdf8;">🛠️ Editor de Programa</button>
-      </nav>
-    </aside>
-
-    <main class="content">
-      <div id="modal-ajuda" class="box" style="display:none; border-left:5px solid #2563eb; background:#eff6ff; margin-bottom:20px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3 id="ajuda-titulo" style="margin:0; color:#1e40af;">❓ Ajuda</h3>
-          <button class="btn-pequeno" onclick="fecharAjuda()">✖ Fechar</button>
-        </div>
-        <p id="ajuda-texto" style="margin-top:10px; line-height:1.6; font-size:14px; color:#1e293b;"></p>
-      </div>
-
-            <!-- TELA 1: DASHBOARD COMPLETO ESTILO SOFTCOM -->
-      <section id="tela-dashboard" class="tela active">
-        <div style="background:linear-gradient(135deg, #1e1b4b 0%, #0f766e 100%); color:#ffffff; padding:18px 22px; border-radius:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; box-shadow:0 8px 20px rgba(15,118,110,0.18);">
-          <div>
-            <span style="background:#facc15; color:#1e1b4b; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:bold;">HORLANDO ERP • GESTÃO COMPLETA</span>
-            <h1 style="margin:6px 0 2px; font-size:22px; color:#ffffff;">Olá, Horlando Celulares! 👋</h1>
-            <p style="margin:0; font-size:13px; color:#ccfbf1;">Aqui estão as informações importantes da sua operação em tempo real.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button onclick="mudarTela('pdv')" style="background:#f97316; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">+ Nova Venda</button>
-            <button onclick="mudarTela('financeiro')" style="background:#ffffff; color:#1e1b4b; border:none; padding:10px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">🛒 Nova Compra</button>
-            <button onclick="mudarTela('clientes'); abrirFormCliente();" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.4); padding:10px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">👤 Cadastrar Cliente</button>
-            <button class="btn-pequeno" onclick="mostrarAjuda('dashboard')" style="background:rgba(255,255,255,0.15); color:#fff;">❓</button>
-          </div>
-        </div>
-
-        <!-- 6 CARDS INDICADORES (SOFTCOM STYLE) -->
-        <div class="cards-grid" style="grid-template-columns:repeat(auto-fit, minmax(175px, 1fr));">
-          <div class="card" style="border-top:4px solid #16a34a;"><h3>Venda Total / Mês</h3><p id="dash-faturamento" class="valor verde">R$ 0,00</p></div>
-          <div class="card" style="border-top:4px solid #2563eb;"><h3>Ticket Médio</h3><p id="dash-ticket-medio" class="valor azul">R$ 0,00</p></div>
-          <div class="card" style="border-top:4px solid #dc2626;"><h3>Cancelados no Mês</h3><p id="dash-cancelados" class="valor" style="color:#dc2626;">R$ 0,00</p></div>
-          <div class="card" style="border-top:4px solid #0d9488;"><h3>Pedidos Hoje</h3><p id="dash-pedidos-hoje" class="valor" style="color:#0d9488;">0</p></div>
-          <div class="card" style="border-top:4px solid #7c3aed;"><h3>Pedidos no Mês</h3><p id="dash-pedidos-mes" class="valor roxo">0</p></div>
-          <div class="card" style="border-top:4px solid #f59e0b;"><h3>A Receber (Carnê)</h3><p id="dash-carne" class="valor laranja">R$ 0,00</p></div>
-        </div>
-
-        <!-- LINHA 1 DE GRÁFICOS: RANKING DE PRODUTOS + FORMA DE PAGAMENTO -->
-        <div class="painel-duplo" style="margin-bottom:20px;">
-          <div class="box">
-            <h3 style="color:#1e1b4b; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">🏆 Ranking de Produtos - Valor Venda & Lucro</h3>
-            <div id="grafico-ranking-produtos" style="padding:8px 0;"></div>
-          </div>
-          <div class="box">
-            <h3 style="color:#1e1b4b; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">💳 Formas de Pagamento</h3>
-            <div id="grafico-rosca-erp" style="display:flex; align-items:center; justify-content:space-around; flex-wrap:wrap; gap:15px; padding:12px 0;"></div>
-          </div>
-        </div>
-
-        <!-- LINHA 2 DE GRÁFICOS: VENDAS POR HORÁRIO + VENDAS POR DIA DA SEMANA -->
-        <div class="painel-duplo" style="margin-bottom:20px;">
-          <div class="box">
-            <h3 style="color:#1e1b4b; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">⏰ Vendas por Horário</h3>
-            <div id="grafico-horario-erp" style="padding:8px 0;"></div>
-          </div>
-          <div class="box">
-            <h3 style="color:#1e1b4b; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">📅 Vendas por Dia da Semana</h3>
-            <div id="grafico-semana-erp" style="padding:8px 0;"></div>
-          </div>
-        </div>
-
-        <div class="painel-duplo">
-          <div class="box"><h3>Últimas Vendas</h3><ul id="lista-ultimas-vendas" class="lista-simples"></ul></div>
-          <div class="box"><h3>Estoque Baixo / Reposição</h3><ul id="lista-estoque-baixo" class="lista-simples"></ul></div>
-        </div>
-      </section>
-
-      <!-- TELA EXTRA: FINANCEIRO, COMPRAS & NUVEM -->
-      <section id="tela-financeiro" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
-          <h1 style="margin:0;">💰 Controle Financeiro, Compras & Nuvem</h1>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-primario" style="margin:0; background:#0d9488;" onclick="fazerBackupSistema()">💾 Exportar Dados (Nuvem/PC)</button>
-            <label class="btn-primario" style="margin:0; background:#4f46e5; cursor:pointer;">
-              📂 Importar Dados <input type="file" accept=".json" onchange="importarBackupSistema(event)" style="display:none;">
-            </label>
-          </div>
-        </div>
-
-        <div class="cards-grid">
-          <div class="card" style="border-top:4px solid #16a34a;"><h3>Entradas (Recebido)</h3><p id="fin-entradas" class="valor verde">R$ 0,00</p></div>
-          <div class="card" style="border-top:4px solid #dc2626;"><h3>Saídas (Contas Pagas)</h3><p id="fin-saidas" class="valor" style="color:#dc2626;">R$ 0,00</p></div>
-          <div class="card" style="border-top:4px solid #f59e0b;"><h3>Contas a Pagar</h3><p id="fin-pagar" class="valor laranja">R$ 0,00</p></div>
-          <div class="card" style="border-top:4px solid #2563eb;"><h3>Saldo Real em Caixa</h3><p id="fin-saldo" class="valor azul">R$ 0,00</p></div>
-        </div>
-        <!-- VISÃO ECONÔMICA DO NEGÓCIO (IGUAL À PLANILHA DA IMAGEM) -->
-        <div class="box" style="background:#0f172a; color:#ffffff; border-left:5px solid #10b981; margin-bottom:20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-            <div>
-              <span style="font-size:11px; color:#34d399; font-weight:bold; letter-spacing:1px;">SAÚDE FINANCEIRA DA EMPRESA</span>
-              <h3 style="margin:2px 0 0; color:#ffffff;">📊 Visão Econômica do Negócio (DRE Simplificado)</h3>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <h2>Minha Loja</h2>
+                <span id="status-caixa-badge" class="badge badge-fechado">Caixa Fechado</span>
             </div>
-            <span id="eco-margem-badge" style="background:#10b981; color:#022c22; padding:5px 12px; border-radius:20px; font-weight:bold; font-size:13px;">Margem: 0%</span>
-          </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
-            <div style="background:#1e293b; padding:14px; border-radius:10px; border-top:4px solid #10b981;">
-              <div style="font-size:12px; color:#94a3b8;">RECEITA BRUTA TOTAL</div>
-              <div id="eco-receita-bruta" style="font-size:22px; font-weight:bold; color:#34d399; margin-top:4px;">R$ 0,00</div>
-            </div>
-            <div style="background:#1e293b; padding:14px; border-radius:10px; border-top:4px solid #f97316;">
-              <div style="font-size:12px; color:#94a3b8;">(-) CUSTOS & DESPESAS TOTAIS</div>
-              <div id="eco-custos-despesas" style="font-size:22px; font-weight:bold; color:#fb923c; margin-top:4px;">R$ 0,00</div>
-            </div>
-            <div style="background:#1e293b; padding:14px; border-radius:10px; border-top:4px solid #38bdf8;">
-              <div style="font-size:12px; color:#94a3b8;">(=) LUCRO LÍQUIDO REAL</div>
-              <div id="eco-lucro-liquido" style="font-size:22px; font-weight:bold; color:#38bdf8; margin-top:4px;">R$ 0,00</div>
-            </div>
-          </div>
+            <nav class="menu">
+                <button class="menu-btn active" data-tela="tela-inicio">🏠 Tela Inicial</button>
+                <button class="menu-btn" data-tela="tela-pdv">🛒 Vender PDV</button>
+                <button class="menu-btn" data-tela="tela-clientes">👥 Clientes</button>
+                <button class="menu-btn" data-tela="tela-produtos">📦 Produtos</button>
+                <button class="menu-btn" data-tela="tela-caixa">💰 Caixa</button>
+                <button class="menu-btn" data-tela="tela-carnes">📑 Carnês e Parcelas</button>
+                <button class="menu-btn" data-tela="tela-vendedores">🧑‍💼 Vendedores</button>
+                <button class="menu-btn" data-tela="tela-despesas">🧾 Despesas</button>
+                <button class="menu-btn" data-tela="tela-dashboard">📊 Dashboard</button>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- 1. TELA INICIAL -->
+            <section id="tela-inicio" class="tela active">
+                <header class="tela-header">
+                    <h1>Tela Inicial / Resumo</h1>
+                    <div id="info-caixa-atual">Caixa: Fechado</div>
+                </header>
+                <div class="atalhos-rapidos">
+                    <button onclick="navegarPara('tela-pdv')">🛒 Nova Venda (PDV)</button>
+                    <button onclick="navegarPara('tela-clientes')">➕ Novo Cliente</button>
+                    <button onclick="navegarPara('tela-produtos')">📦 Novo Produto</button>
+                    <button onclick="navegarPara('tela-carnes')">📑 Receber Carnê</button>
+                    <button onclick="navegarPara('tela-caixa')">💸 Entrada / Saída Caixa</button>
+                </div>
+                <div class="cards-grid">
+                    <div class="card"><span>Vendas do Dia</span><h3 id="resumo-vendas-dia">R$ 0,00</h3></div>
+                    <div class="card"><span>Lucro Líquido do Dia</span><h3 id="resumo-lucro-dia">R$ 0,00</h3></div>
+                    <div class="card"><span>Parcelas Vencem Hoje</span><h3 id="resumo-parcelas-hoje">0 (R$ 0,00)</h3></div>
+                    <div class="card"><span>Parcelas em Atraso</span><h3 id="resumo-parcelas-atraso">0 (R$ 0,00)</h3></div>
+                </div>
+                <div class="grid-duplo">
+                    <div class="box"><h3>⚠️ Alerta de Estoque Baixo</h3><ul id="lista-estoque-baixo"></ul></div>
+                    <div class="box"><h3>🕒 Últimas Vendas</h3><ul id="lista-ultimas-vendas"></ul></div>
+                </div>
+            </section>
+            <!-- 2. VENDER PDV -->
+            <section id="tela-pdv" class="tela">
+                <header class="tela-header">
+                    <h1>Vender PDV</h1>
+                    <div class="acoes-rapidas-pdv">
+                        <button type="button" onclick="abrirModalCaixaRapido('entrada')">➕ Entrada no Caixa</button>
+                        <button type="button" onclick="abrirModalCaixaRapido('saida')">➖ Saída do Caixa</button>
+                    </div>
+                </header>
+
+                <!-- ETAPA 1 -->
+                <div id="pdv-etapa-1" class="box">
+                    <h3>Etapa 1 — Dados da Venda</h3>
+                    <div class="form-grid">
+                        <div class="campo"><label>VENDEDOR*</label><select id="pdv-vendedor"></select></div>
+                        <div class="campo"><label>ID_VENDAS*</label><input type="text" id="pdv-id-venda" readonly></div>
+                        <div class="campo"><label>DATA</label><input type="datetime-local" id="pdv-data"></div>
+                        <div class="campo">
+                            <label>TIPO DE AÇÃO</label>
+                            <select id="pdv-tipo-acao" onchange="aplicarRegraTipoAcaoPDV()">
+                                <option value="Venda">Venda</option>
+                                <option value="Venda no Carnê">Venda no Carnê</option>
+                                <option value="Orçamento">Orçamento</option>
+                                <option value="Troca">Troca</option>
+                                <option value="Devolução">Devolução</option>
+                            </select>
+                        </div>
+                        <div class="campo campo-largo">
+                            <label>BUSCAR CLIENTES</label>
+                            <input type="text" id="pdv-busca-cliente" list="lista-clientes-datalist" placeholder="Nome, apelido ou CPF...">
+                            <datalist id="lista-clientes-datalist"></datalist>
+                        </div>
+                    </div>
+                    <h4>ITENS DA VENDA</h4>
+                    <table class="tabela">
+                        <thead><tr><th>Foto</th><th>Produto</th><th>Qtd</th><th>Unitário</th><th>Entrada</th><th>Subtotal</th><th>Ação</th></tr></thead>
+                        <tbody id="pdv-lista-itens"></tbody>
+                    </table>
+                    <div class="barra-total"><span>VALOR:</span><strong id="pdv-valor-parcial">R$ 0,00</strong></div>
+                    <div class="botoes-etapa">
+                        <button type="button" onclick="irParaEtapaPDV(2)">➕ Adicionar Item da Venda</button>
+                        <button type="button" class="btn-primario" onclick="irParaEtapaPDV(3)">💳 Ir para Pagamento</button>
+                    </div>
+                </div>
+
+                <!-- ETAPA 2 -->
+                <div id="pdv-etapa-2" class="box oculto">
+                    <h3>Etapa 2 — Adicionar Item da Venda</h3>
+                    <div class="form-grid">
+                        <div class="campo"><label>BUSCAR POR CÓDIGO DE BARRA</label><input type="text" id="pdv-item-codigo"></div>
+                        <div class="campo"><label>ID VENDA*</label><input type="text" id="pdv-item-id-venda" readonly></div>
+                        <div class="campo"><label>CATEGORIA</label><select id="pdv-item-categoria" onchange="filtrarProdutosPDV()"></select></div>
+                        <div class="campo"><label>SUBCATEGORIA</label><select id="pdv-item-subcategoria" onchange="filtrarProdutosPDV()"></select></div>
+                        <div class="campo campo-largo"><label>PRODUTO</label><select id="pdv-item-produto" onchange="selecionarProdutoPDV()"></select></div>
+                        <div class="campo"><label>QUANTIDADE</label><input type="number" id="pdv-item-qtd" value="1" min="1" oninput="calcularSubtotalItemPDV()"></div>
+                        <div class="campo"><label>ESTOQUE ATUAL</label><input type="number" id="pdv-item-estoque" readonly></div>
+                        <div class="campo"><label>VALOR UNITÁRIO*</label><input type="number" id="pdv-item-unitario" step="0.01" readonly></div>
+                        <div class="campo"><label>ENTRADA DO ITEM</label><input type="number" id="pdv-item-entrada" step="0.01" readonly></div>
+                        <div class="campo"><label>SUBTOTAL*</label><input type="number" id="pdv-item-subtotal" step="0.01" readonly></div>
+                        <div class="campo"><label>FOTO DO PRODUTO</label><img id="pdv-item-foto" src="" alt="Foto" class="preview-img"></div>
+                    </div>
+                    <div class="botoes-etapa">
+                        <button type="button" onclick="irParaEtapaPDV(1)">⬅️ Voltar</button>
+                        <button type="button" class="btn-primario" onclick="confirmarItemNoPDV()">✅ Confirmar Item</button>
+                    </div>
+                </div>
+                <!-- ETAPA 3 -->
+                <div id="pdv-etapa-3" class="box oculto">
+                    <h3>Etapa 3 — Confirma Pagamento</h3>
+                    <div class="form-grid">
+                        <div class="campo"><label>TOTAL EM VENDA</label><input type="number" id="pdv-pag-total" step="0.01" readonly></div>
+                        <div class="campo"><label>PAGAMENTO NO DINHEIRO</label><input type="number" id="pdv-pag-dinheiro" step="0.01" value="0" oninput="calcularPagamentoPDV()"></div>
+                        <div class="campo"><label>PAGAMENTO NO PIX</label><input type="number" id="pdv-pag-pix" step="0.01" value="0" oninput="calcularPagamentoPDV()"></div>
+                        <div class="campo"><label>PAGAMENTO NO CARTÃO</label><input type="number" id="pdv-pag-cartao" step="0.01" value="0" oninput="calcularPagamentoPDV()"></div>
+                        <div class="campo"><label>PAGAMENTO NO CARNÊ</label><input type="number" id="pdv-pag-carne" step="0.01" value="0" oninput="calcularPagamentoPDV()"></div>
+                        <div class="campo"><label>DESCONTO</label><input type="number" id="pdv-pag-desconto" step="0.01" value="0" oninput="calcularPagamentoPDV()"></div>
+                        <div class="campo"><label>ACRESCIMO</label><input type="number" id="pdv-pag-acrescimo" step="0.01" value="0" oninput="calcularPagamentoPDV()"></div>
+                        <div class="campo"><label>TOTAL JÁ PAGO</label><input type="number" id="pdv-pag-ja-pago" step="0.01" readonly></div>
+                        <div class="campo"><label>TROCO</label><input type="number" id="pdv-pag-troco" step="0.01" readonly></div>
+                        <div class="campo campo-largo"><label>OBSERVAÇÕES</label><textarea id="pdv-pag-obs" rows="2"></textarea></div>
+                    </div>
+
+                    <div id="pdv-form-carne" class="box-destaque oculto">
+                        <h4>Configuração do Carnê</h4>
+                        <div class="form-grid">
+                            <div class="campo"><label>QTD_PARCELAS_CARNE</label><input type="number" id="pdv-carne-parcelas" min="1" value="1"></div>
+                            <div class="campo"><label>PRIMEIRA PARCELA</label><input type="date" id="pdv-carne-primeira-data"></div>
+                            <div class="campo">
+                                <label>TIPO_VENCIMENTO</label>
+                                <select id="pdv-carne-tipo-venc" onchange="alternarDiasCarnePDV()">
+                                    <option value="Mensal">Mensal</option>
+                                    <option value="Período">Período (Escolher dias)</option>
+                                </select>
+                            </div>
+                            <div class="campo oculto" id="campo-dias-carne-pdv">
+                                <label>DIAS PARA PAGAR</label>
+                                <input type="number" id="pdv-carne-dias" min="1" value="30">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="botoes-etapa">
+                        <button type="button" onclick="irParaEtapaPDV(1)">⬅️ Voltar aos Itens</button>
+                        <button type="button" class="btn-primario" onclick="finalizarVendaPDV()">✔️ Finalizar Venda</button>
+                    </div>
+                </div>
+            </section>
+            <!-- 3. SETOR CLIENTE -->
+            <section id="tela-clientes" class="tela">
+                <header class="tela-header"><h1>Setor Cliente</h1></header>
+                <div class="box">
+                    <h3>Cadastro de Cliente</h3>
+                    <form id="form-cliente" class="form-grid">
+                        <div class="campo"><label>NOME / APELIDO*</label><input type="text" id="cli-nome" required></div>
+                        <div class="campo"><label>ID_CLIENTE</label><input type="text" id="cli-id" readonly></div>
+                        <div class="campo"><label>WHATSAPP 1</label><input type="text" id="cli-whats1"></div>
+                        <div class="campo"><label>WHATSAPP 2</label><input type="text" id="cli-whats2"></div>
+                        <div class="campo"><label>INSTAGRAM</label><input type="text" id="cli-insta"></div>
+                        <div class="campo"><label>CPF</label><input type="text" id="cli-cpf"></div>
+                        <div class="campo"><label>IDENTIDADE</label><input type="text" id="cli-rg"></div>
+                        <div class="campo"><label>DATA DE NASCIMENTO</label><input type="date" id="cli-nasc"></div>
+                        <div class="campo campo-largo"><label>ENDEREÇO</label><input type="text" id="cli-endereco"></div>
+                        <div class="campo"><label>CIDADE</label><input type="text" id="cli-cidade"></div>
+                        <div class="campo"><label>PROFISSÃO</label><input type="text" id="cli-profissao"></div>
+                        <div class="campo"><label>FAIXA SALARIAL</label><input type="number" id="cli-salario" step="0.01"></div>
+                        <div class="campo"><label>LIMITE PRA COMPRA</label><input type="number" id="cli-limite" step="0.01"></div>
+                        <div class="campo campo-largo">
+                            <button type="submit" class="btn-primario">💾 Salvar Cliente</button>
+                            <button type="button" onclick="limparFormCliente()">🧹 Limpar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="detalhes-cliente-box" class="box oculto">
+                    <div class="header-detalhes">
+                        <h3 id="det-cli-titulo">Histórico do Cliente</h3>
+                        <span id="det-cli-status-divida" class="badge">Em Dia</span>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="card"><span>Valor da Dívida</span><h3 id="det-cli-divida">R$ 0,00</h3></div>
+                        <div class="card"><span>Qtd Total Comprada</span><h3 id="det-cli-qtd-total">0</h3></div>
+                        <div class="card"><span>Valor Total Investido</span><h3 id="det-cli-investido">R$ 0,00</h3></div>
+                        <div class="card"><span>Lucro Dado à Empresa</span><h3 id="det-cli-lucro">R$ 0,00</h3></div>
+                    </div>
+                    <h4>Produtos Já Comprados</h4>
+                    <div id="det-cli-produtos-fotos" class="galeria-itens"></div>
+                </div>
+
+                <div class="box">
+                    <h3>Clientes Cadastrados</h3>
+                    <table class="tabela">
+                        <thead><tr><th>ID</th><th>Nome / Apelido</th><th>WhatsApp 1</th><th>CPF</th><th>Situação</th><th>Dívida</th><th>Limite</th><th>Ações</th></tr></thead>
+                        <tbody id="tabela-clientes"></tbody>
+                    </table>
+                </div>
+            </section>
+            <!-- 4. SETOR DE PRODUTOS -->
+            <section id="tela-produtos" class="tela">
+                <!-- CABEÇALHO PREMIUM -->
+                <div class="prod-header-bar">
+                    <div>
+                        <h2 style="margin:0; font-size:22px; color:#0f172a;">📦 Setor de Produtos</h2>
+                        <small style="color:#64748b;">Gerencie catálogo, categorias, custos, margem de lucro e reposição</small>
+                    </div>
+                    <button type="button" class="btn-premium-primary" onclick="abrirFormNovoProduto()">➕ Cadastrar Novo Produto</button>
+                </div>
+
+                <!-- 4 CARDS DE RESUMO GERAL LADO A LADO -->
+                <div class="kpi-grid-4">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#eff6ff; color:#2563eb;">📦</div>
+                        <div>
+                            <span class="kpi-label">Total em Estoque</span>
+                            <h3 class="kpi-value" id="prod-resumo-estoque">0 un.</h3>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#fef3c7; color:#d97706;">💰</div>
+                        <div>
+                            <span class="kpi-label">Valor Total Investido</span>
+                            <h3 class="kpi-value" id="prod-resumo-investido">R$ 0,00</h3>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#dcfce7; color:#16a34a;">📈</div>
+                        <div>
+                            <span class="kpi-label">Lucro Total do Estoque</span>
+                            <h3 class="kpi-value" id="prod-resumo-lucro" style="color:#16a34a;">R$ 0,00</h3>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#f3e8ff; color:#7c3aed;">🛒</div>
+                        <div>
+                            <span class="kpi-label">Qtd. Total Já Vendida</span>
+                            <h3 class="kpi-value" id="prod-resumo-vendidos">0 un.</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORMULÁRIO OCULTO (SÓ ABRE AO CADASTRAR OU EDITAR) -->
+                <div id="box-form-produto" class="card-premium oculto" style="border:2px solid #3b82f6; margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid #e2e8f0; margin-bottom:16px;">
+                        <h3 id="titulo-form-produto" style="margin:0; color:#1e293b;">➕ Cadastrar Novo Produto</h3>
+                        <button type="button" class="btn-premium-ghost" onclick="fecharFormProduto()">✖ Fechar</button>
+                    </div>
+
+                    <form id="form-produto">
+                        <input type="hidden" id="prod-id">
+                        <input type="hidden" id="prod-foto-base64">
+<!-- BLOCO 1: ASSISTENTE IA GEMINI + GOOGLE SEARCH + MULTI-LOJA -->
+<div class="box" style="margin-bottom: 18px; border-color: #ffffff !important;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+        <h3 style="margin: 0; color: #ffffff !important;">✨ IA Gemini + Google + Multi-Loja (Até 6 Fotos)</h3>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <span id="status-chave-gemini" style="font-size: 11.5px; color: #f87171; font-weight: 700;">⚠️ Chave API não configurada</span>
+            <button type="button" onclick="configurarChaveGemini()">🔑 Chave Gemini</button>
         </div>
-
-        <!-- CONFIGURAR METAS MENSAIS + GRÁFICO META VS REAL -->
-        <div class="painel-duplo" style="margin-bottom:20px;">
-          <div class="box" style="border-top:4px solid #0d9488;">
-            <h3 style="color:#0f766e;">🎯 Definir Metas Mensais</h3>
-            <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-              <div><label>Meta Vendas à Vista/Cartão (R$):</label><input type="number" id="meta-vista" step="100" value="10000"></div>
-              <div><label>Meta Vendas no Carnê (R$):</label><input type="number" id="meta-carne" step="100" value="8000"></div>
-              <div><label>Meta Assistência O.S. (R$):</label><input type="number" id="meta-os" step="100" value="3000"></div>
-              <div><label>Teto Máximo Despesas (R$):</label><input type="number" id="meta-despesas" step="100" value="6000"></div>
-            </div>
-            <button class="btn-primario" onclick="salvarMetasFinanceiras()">💾 Salvar Metas & Atualizar Gráficos</button>
-          </div>
-
-          <div class="box" style="border-top:4px solid #f97316;">
-            <h3 style="color:#9a3412;">⚖️ Meta vs. Real (Desempenho Atual)</h3>
-            <div id="grafico-meta-vs-real" style="padding-top:6px;"></div>
-          </div>
-        </div>
-
-        <!-- GRÁFICOS ANUAIS MÊS A MÊS (JAN A DEZ) -->
-        <div class="painel-duplo" style="margin-bottom:20px;">
-          <div class="box" style="background:#0f172a; color:#fff;">
-            <h3 style="color:#34d399; margin-bottom:4px;">📈 Receitas vs. Lucro Líquido (Jan a Dez)</h3>
-            <small style="color:#94a3b8;">Verde: Receita Bruta | Laranja: Lucro Líquido</small>
-            <div id="grafico-anual-receita-lucro" style="margin-top:14px;"></div>
-          </div>
-
-          <div class="box" style="background:#0f172a; color:#fff;">
-            <h3 style="color:#38bdf8; margin-bottom:4px;">💳 Evolução por Tipo de Recebimento (Jan a Dez)</h3>
-            <small style="color:#94a3b8;">Turquesa: À Vista/Cartão | Amarelo: Carnê</small>
-            <div id="grafico-anual-tipo-recebimento" style="margin-top:14px;"></div>
-          </div>
-        </div>
-
-        <div class="pdv-grid">
-          <div class="box" style="border-left:4px solid #0d9488;">
-            <h3>🛒 Nova Compra / Entrada no Estoque</h3>
-            <label>Produto para Repor:</label><select id="compra-produto"></select>
-            <label>Fornecedor:</label><input type="text" id="compra-fornecedor" placeholder="Ex: Distribuidora Recife">
-            <label>Quantidade Comprada:</label><input type="number" id="compra-qtd" value="1" min="1">
-            <label>Valor Total da Compra (R$):</label><input type="number" id="compra-valor" step="0.01" placeholder="0.00">
-            <button class="btn-primario" onclick="registrarCompraEstoque()">✅ Lançar Compra & Somar Estoque</button>
-          </div>
-
-          <div class="box" style="border-left:4px solid #dc2626;">
-            <h3>🧾 Lançar Conta a Pagar / Despesa</h3>
-            <label>Descrição da Despesa:</label><input type="text" id="conta-desc" placeholder="Ex: Aluguel, Energia, Internet...">
-            <label>Vencimento:</label><input type="date" id="conta-venc">
-            <label>Valor (R$):</label><input type="number" id="conta-valor" step="0.01" placeholder="0.00">
-            <button class="btn-primario" style="background:#dc2626;" onclick="lancarContaPagar()">+ Adicionar Conta a Pagar</button>
-          </div>
-        </div>
-
-        <div class="box" style="overflow-x:auto;">
-          <h3>📋 Contas a Pagar & Histórico de Compras</h3>
-          <table class="tabela">
-            <thead><tr><th>Descrição / Fornecedor</th><th>Tipo</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead>
-            <tbody id="tabela-contas-pagar"></tbody>
-          </table>
-        </div>
-      </section>
-
-             <!-- TELA 2: PDV -->
-      <section id="tela-pdv" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h1 style="margin:0;">Ponto de Venda (PDV)</h1>
-          <button class="btn-pequeno" onclick="mostrarAjuda('pdv')">❓ Ajuda</button>
-        </div>
-
-        <div class="pdv-grid">
-          <div class="box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <h3 style="margin:0;">1. Cliente</h3>
-              <button type="button" class="btn-pequeno" style="background:#2563eb; color:#fff;" onclick="toggleCadastroRapidoClientePDV()">+ Novo Cliente</button>
-            </div>
-
-            <div id="box-novo-cliente-pdv" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; margin-bottom:10px;">
-              <strong style="font-size:13px; display:block; margin-bottom:6px;">Cadastro Rápido de Cliente</strong>
-              <input type="text" id="pdv-novo-cli-nome" placeholder="Nome completo *">
-              <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px;">
-                <input type="text" id="pdv-novo-cli-tel" placeholder="WhatsApp / Telefone" style="margin:0;">
-                <input type="text" id="pdv-novo-cli-cpf" placeholder="CPF" style="margin:0;">
-              </div>
-              <input type="file" id="pdv-novo-cli-foto" accept="image/*" style="font-size:12px; margin-bottom:8px;">
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="btn-sucesso" style="padding:7px; font-size:13px;" onclick="salvarClienteRapidoPDV()">Salvar Cliente</button>
-                <button type="button" class="btn-pequeno" onclick="toggleCadastroRapidoClientePDV()">Cancelar</button>
-              </div>
-            </div>
-
-            <input type="text" id="pdv-busca-cliente" placeholder="🔍 Buscar cliente por nome, CPF ou telefone..." oninput="filtrarClientesPDV()">
-            <input type="hidden" id="pdv-cliente" value="1">
-            <div id="pdv-lista-clientes-foto" style="display:flex; gap:8px; overflow-x:auto; padding:8px 0;"></div>
-            <div id="resumo-cliente-pdv"></div>
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:15px 0;">
-            <h3>2. Produto & Tipo de Ação</h3>
-
-            <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px;">
-              <div>
-                <label style="margin-top:0;">Tipo de Ação:</label>
-                <select id="pdv-tipo-acao" onchange="aoMudarTipoAcaoPDV()">
-                  <option value="Venda">Venda</option>
-                  <option value="Venda no Carnê">Venda no Carnê</option>
-                  <option value="Troca">Troca</option>
-                  <option value="Devolução">Devolução</option>
+    </div>
+    
+    <div class="grid-duplo">
+        <div class="campo">
+            <label>🔍 Buscar produto com IA Gemini & Google (Ex: Samsung A07 Verde 128GB)</label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <select id="ia-loja-origem" style="max-width: 165px;">
+                    <option value="gemini_google">✨ Gemini IA + Google</option>
+                    <option value="ml">Mercado Livre</option>
+                    <option value="amazon">Amazon</option>
+                    <option value="shopee">Shopee</option>
+                    <option value="magalu">Magazine Luiza</option>
                 </select>
-              </div>
-              <div>
-                <label style="margin-top:0;">Código de Barras ou Nome:</label>
-                <input type="text" id="pdv-busca-barras" placeholder="📟 Bipe ou digite..." onkeyup="buscarProdutoPorBarrasOuNomePDV(event)" style="margin:0;">
-              </div>
-              <div>
-                <label style="margin-top:0;">Categoria:</label>
-                <select id="pdv-filtro-categoria" onchange="atualizarSubcategoriasEProdutosPDV()" style="margin:0;">
-                  <option value="">Todas</option>
-                </select>
-              </div>
-              <div>
-                <label style="margin-top:0;">Subcategoria:</label>
-                <select id="pdv-filtro-subcategoria" onchange="renderizarListaProdutosComFotoPDV()" style="margin:0;">
-                  <option value="">Todas</option>
-                </select>
-              </div>
+                <input type="text" id="ia-busca-nome" placeholder="Digite o nome ou modelo do produto..." style="flex: 1;">
+                <button type="button" class="btn-primario" onclick="buscarProdutoInteligente()">Buscar</button>
             </div>
+        </div>
 
-            <select id="pdv-produto" style="display:none;"></select>
-            <div id="pdv-lista-produtos-foto" style="max-height:210px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:8px; padding:6px; display:flex; flex-direction:column; gap:6px; margin-top:8px;"></div>
-
-            <div id="pdv-preview-produto" style="display:flex; align-items:center; gap:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-top:10px;">
-              <img id="pdv-foto-produto-grande" src="https://flaticon.com" class="thumb" style="width:56px; height:56px; object-fit:contain; background:#fff;">
-              <div style="flex:1; font-size:13px;">
-                <strong id="pdv-nome-produto-selecionado" style="display:block;">Selecione um produto</strong>
-                <span>Estoque: <strong id="pdv-estoque-atual">0</strong></span> |
-                <span>Preço: <strong id="pdv-valor-unitario" class="verde">R$ 0,00</strong></span>
-              </div>
-              <div style="width:70px;">
-                <input type="number" id="pdv-qtd" value="1" min="1" style="margin:0; text-align:center;">
-              </div>
-              <button class="btn-primario" style="margin:0; padding:10px 14px;" onclick="adicionarAoCarrinho()">+ Adicionar</button>
+        <div class="campo">
+            <label>🔗 Colar link (Mercado Livre, Amazon, Shopee ou Magalu)</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="url" id="ia-importar-link" placeholder="Cole o link completo do anúncio...">
+                <button type="button" class="btn-primario" onclick="importarProdutoPorLink()">Importar</button>
             </div>
-          </div>
-          <div class="box">
-            <h3>3. Itens Selecionados & Pagamento</h3>
-            <table class="tabela">
-              <thead><tr><th>Foto</th><th>Produto</th><th>Qtd</th><th>Subtotal</th><th>Ação</th></tr></thead>
-              <tbody id="pdv-carrinho"></tbody>
-            </table>
-
-            <div id="aviso-carrinho-vazio" style="color:#64748b; font-size:13px; margin-top:10px;">
-              Selecione e adicione um produto ao lado para liberar o pagamento.
-            </div>
-
-            <div class="total-box">Total: <span id="pdv-total">R$ 0,00</span></div>
-
-            <div id="bloco-pagamento-pdv" style="display:none; border-top:1px solid #e2e8f0; padding-top:12px;">
-              <label style="margin-top:0;">Forma de Pagamento:</label>
-              <select id="pdv-pagamento" onchange="toggleParcelas()">
-                <option value="Dinheiro">Dinheiro</option>
-                <option value="Pix">Pix</option>
-                <option value="Cartão">Cartão</option>
-                <option value="Carnê">Carnê</option>
-              </select>
-
-              <div id="box-parcelas" style="display:none;">
-                <label>Número de Parcelas:</label>
-                <select id="pdv-parcelas">
-                  <option value="1">1x</option><option value="2">2x</option><option value="3">3x</option>
-                  <option value="4">4x</option><option value="6">6x</option><option value="10">10x</option><option value="12">12x</option>
-                </select>
-              </div>
-
-              <div id="campos-dinamicos-vendas"></div>
-              <button class="btn-sucesso" style="margin-top:12px;" onclick="finalizarVenda()">✅ Finalizar Operação</button>
-            </div>
-          </div>
         </div>
-
-        <div class="box" style="overflow-x:auto;">
-          <h3>📋 Vendas Realizadas (Produtos com Foto & Descrição)</h3>
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Foto</th>
-                <th>Descrição dos Produtos</th>
-                <th>Cliente</th>
-                <th>Ação</th>
-                <th>Pagamento</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody id="tabela-vendas-pdv-detalhada"></tbody>
-          </table>
-        </div>
-      </section>
-
-
-      <!-- TELA 3: ASSISTÊNCIA TÉCNICA -->
-      <section id="tela-os" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h1 style="margin:0;">Assistência Técnica (Ordens de Serviço)</h1>
-          <button class="btn-pequeno" onclick="mostrarAjuda('os')">❓ Ajuda</button>
-        </div>
-        <div class="box">
-          <h3>Nova Ordem de Serviço</h3>
-          <div class="form-grid">
-            <div>
-              <label>Cliente:</label>
-              <select id="os-cliente" onchange="mostrarResumoClienteSelecionado('os')"></select>
-              <div id="resumo-cliente-os" style="margin-top:8px;"></div>
-            </div>
-            <div><label id="lbl-os-aparelho">Aparelho / Modelo:</label><input type="text" id="os-aparelho" placeholder="Ex: iPhone 13 Pro"></div>
-            <div><label id="lbl-os-defeito">Defeito Relatado:</label><input type="text" id="os-defeito" placeholder="Ex: Troca de tela"></div>
-            <div><label id="lbl-os-valor">Valor do Serviço (R$):</label><input type="number" id="os-valor" step="0.01" placeholder="0.00"></div>
-          </div>
-          <div id="campos-dinamicos-os" class="form-grid"></div>
-          <button class="btn-primario" onclick="salvarOS()">Abrir Ordem de Serviço</button>
-        </div>
-        <div class="box" style="overflow-x:auto;">
-          <h3>Ordens Cadastradas</h3>
-          <table class="tabela">
-            <thead id="thead-os"></thead>
-            <tbody id="tabela-os"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TELA 4: CARNÊS -->
-      <section id="tela-carne" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h1 style="margin:0;">Controle de Carnês</h1>
-          <button class="btn-pequeno" onclick="mostrarAjuda('carne')">❓ Ajuda</button>
-        </div>
-        <div class="box" style="overflow-x:auto;">
-          <table class="tabela">
-            <thead id="thead-carnes"></thead>
-            <tbody id="tabela-carnes"></tbody>
-          </table>
-        </div>
-      </section>
-      <!-- TELA 5: PRODUTOS -->
-      <section id="tela-produtos" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
-          <h1 style="margin:0;">Produtos</h1>
-          <div style="display:flex; gap:10px;">
-            <button class="btn-pequeno" onclick="mostrarAjuda('produtos')">❓ Ajuda</button>
-            <button class="btn-primario" style="margin:0;" onclick="abrirFormProduto()">+ Cadastrar Novo Produto</button>
-          </div>
-        </div>
-
-        
-        <!-- MODAL DETALHES DO PRODUTO + BOTÃO "USAR COMO MODELO" (IGUAL À 4ª FOTO) -->
-        <div id="modal-redi-modelo" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.8); z-index:10001; overflow-y:auto; padding:20px;">
-          <div style="max-width:620px; margin:0 auto; background:#ffffff; border-radius:18px; padding:22px; box-shadow:0 20px 50px rgba(0,0,0,0.4);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <button type="button" class="btn-pequeno" onclick="fecharModalModeloRedi()" style="background:#ffe4e6; color:#e11d48;">← Voltar</button>
-              <strong style="color:#1e293b;">Produto Encontrado pela IA</strong>
-              <span style="width:60px;"></span>
-            </div>
-
-            <h3 id="redi-mod-titulo" style="margin:0 0 14px; color:#0f172a; font-size:18px; line-height:1.4;"></h3>
-
-            <div style="display:grid; grid-template-columns:1fr 110px; gap:12px; align-items:start; margin-bottom:16px;">
-              <div style="border:1px solid #e2e8f0; border-radius:14px; padding:14px; text-align:center; background:#fff; position:relative;">
-                <img id="redi-mod-img-principal" src="" style="max-width:100%; max-height:230px; object-fit:contain;">
-                <span style="position:absolute; bottom:10px; left:10px; background:#f1f5f9; color:#475569; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:bold;">Capa</span>
-              </div>
-              <div id="redi-mod-miniaturas" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
-            </div>
-
-            <div style="margin-bottom:16px;">
-              <strong style="font-size:13px; color:#334155;">Especificações</strong>
-              <div id="redi-mod-specs" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
-            </div>
-
-            <button type="button" onclick="usarProdutoComoModeloRedi()" style="width:100%; background:linear-gradient(135deg, #f43f5e 0%, #ec4899 100%); color:#ffffff; border:none; padding:14px; border-radius:25px; font-size:15px; font-weight:bold; cursor:pointer; box-shadow:0 6px 18px rgba(244,63,94,0.35);">
-              Usar como modelo →
-            </button>
-          </div>
-        </div>
-
-        <div id="box-form-produto" class="box" style="display:none;">
-          <h3 id="titulo-form-produto">Novo Produto</h3>
-                    <!-- BUSCAR COM IA MULTI-LOJAS (MERCADO LIVRE, AMAZON, MAGALU, SHOPEE) -->
-                    <!-- BUSCAR PRODUTO COM IA OFICIAL GOOGLE GEMINI -->
-          <div style="background:linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 100%); border:1px solid #c4b5fd; border-radius:14px; padding:14px; margin-bottom:16px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <div>
-                <h4 style="margin:0 0 2px; color:#1e1b4b; font-size:16px;">✨ Criar Produto com IA (Google Gemini)</h4>
-                <p style="margin:0; font-size:12px; color:#4c1d95;">Digite o nome do produto e a IA busca a foto e gera nome, descrição e preço.</p>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <input type="password" id="gemini-api-key-input" placeholder="Cole sua chave AIza... aqui" onchange="salvarChaveGeminiIA()" style="width:190px; padding:6px 10px; font-size:12px; margin:0; background:#fff;">
-                <a href="https://google.com" target="_blank" style="background:#1e1b4b; color:#38bdf8; padding:6px 10px; border-radius:6px; font-size:11px; text-decoration:none; font-weight:bold;">🔑 Pegar Chave Grátis</a>
-              </div>
-            </div>
-
-            <div style="display:flex; background:#ffffff; padding:5px; border-radius:10px; box-shadow:0 4px 12px rgba(124,58,237,0.12); gap:6px; flex-wrap:wrap;">
-              <input type="text" id="redi-ia-busca-input" placeholder="Ex: Samsung Galaxy A07 128GB, iPhone 13, Carregador Turbo 20W..." onkeyup="if(event.key==='Enter') buscarProdutosComIARedi()" style="border:none; margin:0; box-shadow:none; flex:1; min-width:220px;">
-              <button type="button" id="btn-redi-ia-buscar" onclick="buscarProdutosComIARedi()" style="background:linear-gradient(135deg, #7c3aed 0%, #2563eb 100%); color:#ffffff; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer;">✨ Gerar com IA</button>
-            </div>
-
-            <!-- LISTA DE MODELOS GERADOS PELA IA -->
-            <div id="redi-ia-resultados" style="display:none; margin-top:12px; background:#ffffff; border-radius:12px; padding:12px; border:1px solid #ddd6fe; max-height:380px; overflow-y:auto;"></div>
-          </div>
-
-
-          <input type="hidden" id="prod-edit-id" value="">
-          <div class="form-grid" id="grid-form-produto">
-            <div><label id="lbl-prod-foto">Imagem do Produto:</label><input type="file" id="prod-foto" accept="image/*"></div>
-            <div><label id="lbl-prod-video">Video Link (YouTube):</label><input type="text" id="prod-video" placeholder="https://youtube.com..."></div>
-            <div><label id="lbl-prod-nome">Nome do Produto:</label><input type="text" id="prod-nome" placeholder="Ex: Samsung A07 128GB"></div>
-            <div><label id="lbl-prod-barras">Código de Barras:</label><input type="text" id="prod-barras" placeholder="789..."></div>
-            <div>
-              <label id="lbl-prod-categoria">Categoria:</label>
-              <div style="display:flex; gap:5px;">
-                <select id="prod-categoria"></select>
-                <button type="button" class="btn-pequeno" onclick="gerenciarLista('categorias', 'add')" title="Adicionar">+</button>
-                <button type="button" class="btn-pequeno" onclick="gerenciarLista('categorias', 'edit')" title="Editar">✏️</button>
-              </div>
-            </div>
-            <div>
-              <label id="lbl-prod-subcategoria">Subcategoria:</label>
-              <div style="display:flex; gap:5px;">
-                <select id="prod-subcategoria"></select>
-                <button type="button" class="btn-pequeno" onclick="gerenciarLista('subcategorias', 'add')" title="Adicionar">+</button>
-                <button type="button" class="btn-pequeno" onclick="gerenciarLista('subcategorias', 'edit')" title="Editar">✏️</button>
-              </div>
-            </div>
-            <div>
-              <label id="lbl-prod-fornecedor">Fornecedor:</label>
-              <div style="display:flex; gap:5px;">
-                <select id="prod-fornecedor"></select>
-                <button type="button" class="btn-pequeno" onclick="gerenciarLista('fornecedores', 'add')" title="Adicionar">+</button>
-                <button type="button" class="btn-pequeno" onclick="gerenciarLista('fornecedores', 'edit')" title="Editar">✏️</button>
-              </div>
-            </div>
-            <div><label id="lbl-prod-custo">Preço de Custo (R$):</label><input type="number" id="prod-custo" step="0.01" oninput="calcularCamposProduto()"></div>
-            <div><label id="lbl-prod-preco">Valor de Venda (R$):</label><input type="number" id="prod-preco" step="0.01" oninput="calcularCamposProduto()"></div>
-            <div><label id="lbl-prod-carne">Valor no Carnê (R$):</label><input type="number" id="prod-carne" step="0.01" oninput="calcularCamposProduto(true)"></div>
-            <div><label id="lbl-prod-entrada-carne">Entrada Carnê (50% Auto):</label><input type="number" id="prod-entrada-carne" step="0.01" value="0"></div>
-            <div><label>Lucro Unitário (Auto):</label><input type="text" id="prod-lucro-previa" readonly value="R$ 0,00" style="background:#f1f5f9;font-weight:bold;color:#16a34a;"></div>
-            <div><label id="lbl-prod-estoque">Estoque Atual:</label><input type="number" id="prod-estoque" value="1" oninput="calcularCamposProduto()"></div>
-            <div><label id="lbl-prod-estoque-min">Estoque Mínimo:</label><input type="number" id="prod-estoque-min" value="2" oninput="calcularCamposProduto()"></div>
-            <div><label>Qtd a Comprar (Auto):</label><input type="text" id="prod-qtd-comprar" readonly value="1" style="background:#f1f5f9;font-weight:bold;color:#ea580c;"></div>
-            <div><label id="lbl-prod-detalhes">Detalhes / Observações:</label><input type="text" id="prod-detalhes" placeholder="Cor, memória, garantia..."></div>
-          </div>
-          <div id="campos-dinamicos-produtos" class="form-grid"></div>
-          <div style="display:flex; gap:10px;">
-            <button class="btn-primario" onclick="salvarProduto()">💾 Salvar Produto</button>
-            <button type="button" class="btn-pequeno" style="margin-top:15px;" onclick="fecharFormProduto()">Fechar</button>
-          </div>
-        </div>
-
-        <div class="box" style="overflow-x:auto;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
-            <h3 style="margin:0;">Lista de Produtos & Resumo</h3>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:1; justify-content:flex-end;">
-              <select id="filtro-prod-categoria" onchange="atualizarTudo()" style="width:auto; min-width:150px;"><option value="">Todas Categorias</option></select>
-              <select id="filtro-prod-subcategoria" onchange="atualizarTudo()" style="width:auto; min-width:160px;"><option value="">Todas Subcategorias</option></select>
-              <div style="position:relative; width:100%; max-width:260px;">
-                <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#64748b;">🔍</span>
-                <input type="text" id="busca-produtos" placeholder="Buscar nome ou código..." onkeyup="atualizarTudo()" style="padding-left:36px;">
-              </div>
-            </div>
-          </div>
-          <table class="tabela">
-            <thead id="thead-produtos"></thead>
-            <tbody id="tabela-produtos"></tbody>
-          </table>
-        </div>
-      </section>
-      <!-- TELA 6: CLIENTES -->
-      <section id="tela-clientes" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
-          <h1 style="margin:0;">Clientes</h1>
-          <div style="display:flex; gap:10px;">
-            <button class="btn-pequeno" onclick="mostrarAjuda('clientes')">❓ Ajuda</button>
-            <button class="btn-primario" style="margin:0;" onclick="abrirFormCliente()">+ Cadastrar Novo Cliente</button>
-          </div>
-        </div>
-
-        <div id="box-form-cliente" class="box" style="display:none;">
-          <h3 id="titulo-form-cliente">Novo Cliente</h3>
-          <input type="hidden" id="cli-edit-id" value="">
-          <div class="form-grid" id="grid-form-cliente">
-            <div><label>ID Cliente (Auto):</label><input type="text" id="cli-id-display" readonly value="2" style="background:#f1f5f9;font-weight:bold;"></div>
-            <div><label id="lbl-cli-nome">Nome / Apelido *:</label><input type="text" id="cli-nome" placeholder="Nome completo ou apelido"></div>
-            <div><label id="lbl-cli-foto">Foto do Cliente:</label><input type="file" id="cli-foto" accept="image/*"></div>
-            <div><label id="lbl-cli-whats1">WhatsApp 1:</label><input type="text" id="cli-whats1" placeholder="83999999999"></div>
-            <div><label id="lbl-cli-whats2">WhatsApp 2:</label><input type="text" id="cli-whats2" placeholder="83999999999"></div>
-            <div><label id="lbl-cli-instagram">Instagram:</label><input type="text" id="cli-instagram" placeholder="@usuario"></div>
-            <div><label id="lbl-cli-cpf">CPF:</label><input type="text" id="cli-cpf" placeholder="000.000.000-00"></div>
-            <div><label id="lbl-cli-rg">Identidade (RG):</label><input type="text" id="cli-rg" placeholder="00.000.000-0"></div>
-            <div><label id="lbl-cli-nascimento">Data de Nascimento:</label><input type="date" id="cli-nascimento"></div>
-            <div><label id="lbl-cli-endereco">Endereço:</label><input type="text" id="cli-endereco" placeholder="Rua, número, bairro"></div>
-            <div><label id="lbl-cli-cidade">Cidade:</label><input type="text" id="cli-cidade" placeholder="Cidade - UF"></div>
-            <div><label id="lbl-cli-profissao">Profissão:</label><input type="text" id="cli-profissao" placeholder="Profissão"></div>
-            <div><label id="lbl-cli-salario">Faixa Salarial (R$):</label><input type="number" id="cli-salario" step="0.01" value="0"></div>
-            <div><label id="lbl-cli-limite">Limite para Compra (R$):</label><input type="number" id="cli-limite" step="0.01" value="0"></div>
-            <div><label id="lbl-cli-obs">Observações:</label><input type="text" id="cli-obs" placeholder="Referências, observações..."></div>
-          </div>
-          <div id="campos-dinamicos-clientes" class="form-grid"></div>
-          <div style="display:flex; gap:10px;">
-            <button class="btn-primario" onclick="salvarCliente()">💾 Salvar Cliente</button>
-            <button type="button" class="btn-pequeno" style="margin-top:15px;" onclick="fecharFormCliente()">Fechar</button>
-          </div>
-        </div>
-
-        <div id="painel-ranking-clientes" class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom:20px;">
-          <div class="box" style="margin:0; border-top:4px solid #16a34a;">
-            <h3 style="color:#16a34a; margin-bottom:10px;">🏆 Mais Pagam no Carnê</h3>
-            <ul id="lista-clientes-mais-pagam" class="lista-simples"></ul>
-          </div>
-          <div class="box" style="margin:0; border-top:4px solid #64748b;">
-            <h3 style="color:#475569; margin-bottom:10px;">📉 Menos Pagam no Carnê</h3>
-            <ul id="lista-clientes-menos-pagam" class="lista-simples"></ul>
-          </div>
-          <div class="box" style="margin:0; border-top:4px solid #dc2626;">
-            <h3 style="color:#dc2626; margin-bottom:10px;">🚨 Devendo no Carnê</h3>
-            <ul id="lista-clientes-devendo" class="lista-simples"></ul>
-          </div>
-        </div>
-
-        <div class="box" style="overflow-x:auto;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
-            <h3 style="margin:0;">Carteira de Clientes & Histórico</h3>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1; justify-content:flex-end;">
-              <select id="filtro-cli-status" onchange="atualizarTudo()" style="width:auto; min-width:170px;">
-                <option value="todos">Todos os Clientes</option>
-                <option value="devendo">🚨 Somente Devendo</option>
-                <option value="mais_pagam">🏆 Ordem: Mais Pagam</option>
-                <option value="menos_pagam">📉 Ordem: Menos Pagam</option>
-              </select>
-              <div style="position:relative; width:100%; max-width:300px;">
-                <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#64748b;">🔍</span>
-                <input type="text" id="busca-clientes" placeholder="Buscar nome, apelido, código ou CPF..." onkeyup="atualizarTudo()" style="padding-left:36px;">
-              </div>
-            </div>
-          </div>
-          <table class="tabela">
-            <thead id="thead-clientes"></thead>
-            <tbody id="tabela-clientes"></tbody>
-          </table>
-        </div>
-      </section>
-      <!-- TELA 7: CATÁLOGO ONLINE -->
-      <section id="tela-catalogo" class="tela">
-        <div class="catalogo-header">
-          <h1>🛍️ Catálogo Online - Horlando Celulares</h1>
-          <div style="display:flex; gap:10px; align-items:center;">
-            <input type="text" id="busca-catalogo" placeholder="Buscar produto..." onkeyup="renderizarCatalogo()">
-            <button class="btn-pequeno" onclick="mostrarAjuda('catalogo')">❓ Ajuda</button>
-          </div>
-        </div>
-        <div id="grid-catalogo" class="catalogo-grid"></div>
-      </section>
-
-      <!-- TELA 8: EDITOR DE PROGRAMA & IA -->
-      <section id="tela-editor" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h1 style="margin:0;">🛠️ Editor de Programa & IA</h1>
-          <button class="btn-pequeno" onclick="mostrarAjuda('editor')">❓ Ajuda</button>
-        </div>
-
-        <div class="box" style="border-left:5px solid #8b5cf6; background:#f5f3ff;">
-          <h3 style="color:#5b21b6;">🤖 Assistente IA — Mande fazer mudanças no sistema</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <input type="text" id="ia-comando-input" placeholder="Ex: Criar campo IMEI em Produtos | Mudar cor para verde..." onkeyup="if(event.key==='Enter') executarComandoIA()" style="flex:1; min-width:260px;">
-            <button class="btn-primario" style="margin:0; background:#7c3aed;" onclick="executarComandoIA()">✨ Executar</button>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-            <button type="button" class="btn-pequeno" onclick="usarExemploIA('Criar campo IMEI em Produtos')">+ Campo IMEI</button>
-            <button type="button" class="btn-pequeno" onclick="usarExemploIA('Criar campo Nome da Mãe em Clientes')">+ Nome da Mãe</button>
-            <button type="button" class="btn-pequeno" onclick="usarExemploIA('Criar campo Senha Aparelho em OS')">+ Senha O.S.</button>
-            <button type="button" class="btn-pequeno" onclick="usarExemploIA('Mudar cor para verde')">🎨 Verde</button>
-            <button type="button" class="btn-pequeno" onclick="usarExemploIA('Mudar cor para azul')">🎨 Azul</button>
-            <button type="button" class="btn-pequeno" onclick="usarExemploIA('Fazer backup')">💾 Backup</button>
-          </div>
-          <div id="ia-historico-box" style="background:#ffffff; border:1px solid #ddd6fe; border-radius:8px; padding:10px; max-height:140px; overflow-y:auto; font-size:13px;">
-            <div>🤖 <strong>IA Pronta:</strong> Diga qual campo criar, renomear, ocultar ou qual cor aplicar no sistema.</div>
-          </div>
-        </div>
-        <div class="box" style="border-left:5px solid #f59e0b; background:#fffbeb;">
-          <h3 style="color:#92400e;">👑 10 Temas Premium de Luxo (Clique para aplicar no sistema todo)</h3>
-          <div id="galeria-temas-luxo" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px; margin-top:10px;"></div>
-        </div>
-
-        <div class="box" style="border-left:4px solid #16a34a;">
-          <h3>➕ Criar Novo Campo / Coluna Manualmente</h3>
-          <div class="form-grid">
-            <div><label>Onde criar:</label><select id="ed-novo-modulo"><option value="clientes">Clientes</option><option value="produtos">Produtos</option><option value="os">Assistência (O.S.)</option><option value="vendas">PDV / Vendas</option><option value="carnes">Carnês</option></select></div>
-            <div><label>Nome do Campo / Coluna:</label><input type="text" id="ed-novo-nome" placeholder="Ex: IMEI, Nome da Mãe..."></div>
-            <div><label>Tipo de Dado:</label><select id="ed-novo-tipo"><option value="text">Texto</option><option value="number">Número</option><option value="moeda">Valor (R$)</option><option value="date">Data</option></select></div>
-            <div><label>Dica no Campo:</label><input type="text" id="ed-novo-dica" placeholder="Ex: Digite aqui..."></div>
-          </div>
-          <button class="btn-primario" onclick="criarCampoNoEditor()">+ Adicionar Campo</button>
-        </div>
-
-        <div class="box" style="overflow-x:auto;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
-            <h3 style="margin:0;">📋 Todos os Campos e Colunas do Sistema</h3>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <select id="ed-filtro-modulo" onchange="renderizarEditor()" style="width:auto;"><option value="">Todas as Telas</option><option value="clientes">Clientes</option><option value="produtos">Produtos</option><option value="os">Assistência (O.S.)</option><option value="vendas">PDV / Vendas</option><option value="carnes">Carnês</option></select>
-              <div style="position:relative; width:220px;"><span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#64748b;">🔍</span><input type="text" id="ed-busca" placeholder="Buscar campo..." onkeyup="renderizarEditor()" style="padding-left:36px;"></div>
-            </div>
-          </div>
-          <table class="tabela">
-            <thead><tr><th>Tela</th><th>Nome Atual</th><th>Tipo</th><th>Origem</th><th>Coluna Visível</th><th>Ações</th></tr></thead>
-            <tbody id="tabela-editor-campos"></tbody>
-          </table>
-        </div>
-      </section>
-            <!-- TELA EXTRA: ORÇAMENTOS -->
-      <section id="tela-orcamentos" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h1 style="margin:0;">📝 Orçamentos & Propostas</h1>
-        </div>
-        <div class="box" style="border-left:4px solid #0d9488;">
-          <h3>Criar Novo Orçamento (Não baixa estoque ainda)</h3>
-          <div class="form-grid">
-            <div><label>Cliente:</label><select id="orc-cliente"></select></div>
-            <div><label>Produto / Serviço:</label><select id="orc-produto"></select></div>
-            <div><label>Quantidade:</label><input type="number" id="orc-qtd" value="1" min="1"></div>
-            <div><label>Validade (dias):</label><input type="number" id="orc-validade" value="7" min="1"></div>
-            <div><label>Observações:</label><input type="text" id="orc-obs" placeholder="Ex: Brinde película 3D..."></div>
-          </div>
-          <button class="btn-primario" onclick="salvarOrcamento()">💾 Salvar Orçamento</button>
-        </div>
-        <div class="box" style="overflow-x:auto;">
-          <h3>Orçamentos Emitidos</h3>
-          <table class="tabela">
-            <thead><tr><th>#</th><th>Data</th><th>Cliente</th><th>Item</th><th>Qtd</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
-            <tbody id="tabela-orcamentos"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TELA EXTRA: CONTRATOS -->
-      <section id="tela-contratos" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h1 style="margin:0;">📄 Gerador de Contrato de Crediário / Compra</h1>
-        </div>
-        <div class="box" style="border-left:4px solid #4f46e5;">
-          <h3>Preencher Contrato Automático</h3>
-          <div class="form-grid">
-            <div><label>Cliente (Puxa CPF e Endereço):</label><select id="cont-cliente"></select></div>
-            <div><label>Aparelho / Produto:</label><input type="text" id="cont-produto" placeholder="Ex: iPhone 13 128GB Preto - IMEI ..."></div>
-            <div><label>Valor Total (R$):</label><input type="number" id="cont-valor" step="0.01" placeholder="0.00"></div>
-            <div><label>Condição / Parcelas:</label><input type="text" id="cont-parcelas" placeholder="Ex: Entrada R$ 500 + 6x de R$ 350"></div>
-          </div>
-          <button class="btn-primario" onclick="gerarEImprimirContrato()">🖨️ Gerar e Imprimir Contrato Assinável</button>
-        </div>
-      </section>
-
-      <!-- TELA EXTRA: AGENDA -->
-      <section id="tela-agenda" class="tela">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h1 style="margin:0;">📅 Agenda de Compromissos & Cobranças</h1>
-        </div>
-        <div class="box" style="border-left:4px solid #f59e0b;">
-          <h3>Novo Lembrete / Compromisso</h3>
-          <div class="form-grid">
-            <div><label>Data:</label><input type="date" id="ag-data"></div>
-            <div><label>Hora:</label><input type="time" id="ag-hora" value="09:00"></div>
-            <div><label>Tipo:</label><select id="ag-tipo"><option>💰 Cobrança Carnê</option><option>🔧 Entrega Aparelho O.S.</option><option>📞 Retorno Cliente</option><option>📦 Chegada Mercadoria</option></select></div>
-            <div><label>Descrição:</label><input type="text" id="ag-desc" placeholder="Ex: Cobrar parcela do João / Entregar tela..."></div>
-          </div>
-          <button class="btn-primario" onclick="salvarCompromissoAgenda()">+ Agendar Compromisso</button>
-        </div>
-        <div class="box" style="overflow-x:auto;">
-          <h3>Compromissos Agendados</h3>
-          <table class="tabela">
-            <thead><tr><th>Data / Hora</th><th>Tipo</th><th>Descrição</th><th>Status</th><th>Ações</th></tr></thead>
-            <tbody id="tabela-agenda"></tbody>
-          </table>
-        </div>
-      </section>
-      <!-- MODAL STUDIO IA: GERADOR DE ARTE & VÍDEO DO PRODUTO -->
-      <div id="modal-studio-ia" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.85); z-index:10000; overflow-y:auto; padding:20px;">
-        <div style="max-width:860px; margin:0 auto; background:#ffffff; border-radius:16px; padding:22px; box-shadow:0 20px 50px rgba(0,0,0,0.4);">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px;">
-            <h2 style="margin:0; color:#1e1b4b;">🎨 Studio IA — Arte & Vídeo para Redes Sociais</h2>
-            <button type="button" class="btn-pequeno" onclick="fecharStudioIA()" style="background:#fee2e2; color:#dc2626;">✖ Fechar</button>
-          </div>
-
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; align-items:start;">
-            <div style="text-align:center; background:#0f172a; padding:14px; border-radius:12px;">
-              <canvas id="canvas-studio-ia" width="540" height="960" style="width:100%; max-width:270px; height:auto; border-radius:10px; box-shadow:0 8px 25px rgba(0,0,0,0.5);"></canvas>
-            </div>
-
-            <div>
-              <label>🎨 Estilo Visual da Arte / Vídeo:</label>
-              <select id="studio-tema" onchange="desenharArteStudioIA()">
-                <option value="ouro">👑 Preto & Ouro Luxo</option>
-                <option value="azul">💎 Azul Safira & Turquesa</option>
-                <option value="verde">🌿 Verde Esmeralda Oferta</option>
-                <option value="fogo">🔥 Laranja & Vermelho Promoção</option>
-              </select>
-
-              <label>🏷️ Selo de Destaque no Topo:</label>
-              <input type="text" id="studio-selo" value="🔥 OFERTA IMPERDÍVEL" oninput="desenharArteStudioIA()">
-
-              <label>📱 WhatsApp / Instagram da Loja:</label>
-              <input type="text" id="studio-contato" value="📲 Peça pelo WhatsApp • Horlando Celulares" oninput="desenharArteStudioIA()">
-
-              <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
-                <button type="button" class="btn-primario" style="margin:0; background:#16a34a;" onclick="baixarArteStudioIA()">🖼️ Baixar Arte Pronta (Imagem PNG)</button>
-                <button type="button" id="btn-gravar-video-ia" class="btn-primario" style="margin:0; background:linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);" onclick="gerarVideoAnimadoStudioIA()">🎬 Gerar & Baixar Vídeo (Reels / Status)</button>
-              </div>
-
-              <div style="margin-top:16px;">
-                <label>✍️ Legenda Pronta para Instagram / WhatsApp:</label>
-                <textarea id="studio-legenda" rows="5" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px;"></textarea>
-                <button type="button" class="btn-pequeno" style="margin-top:6px;" onclick="copiarLegendaStudioIA()">📋 Copiar Legenda</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </main>
-  </div>
-  <!-- BOTÃO FLUTUANTE MODO EDITOR VISUAL (ESTILO APPSHEET) -->
-  <button id="btn-toggle-editor-visual" onclick="alternarModoEditorVisual()" style="position:fixed; bottom:20px; right:20px; z-index:9998; background:#0f172a; color:#38bdf8; border:2px solid #38bdf8; padding:12px 18px; border-radius:50px; font-weight:bold; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.3);">
-    ✏️ Modo Editor: OFF
-  </button>
-
-  <!-- PAINEL LATERAL COMPLETO ESTILO APPSHEET (COM BUSCA DE ÍCONES E DEGRADÊS) -->
-  <div id="painel-inspetor-appsheet" style="display:none; position:fixed; top:0; right:0; width:370px; max-width:95vw; height:100vh; background:#ffffff; border-left:4px solid #2563eb; box-shadow:-8px 0 25px rgba(0,0,0,0.25); z-index:9999; padding:18px; overflow-y:auto;">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
-      <h3 style="margin:0; color:#1e40af;">🛠️ Editor Visual Premium</h3>
-      <button type="button" class="btn-pequeno" onclick="fecharInspetorVisual()">✖</button>
     </div>
 
-    <div style="background:#eff6ff; padding:8px 10px; border-radius:6px; font-size:12px; color:#1e40af; margin-bottom:12px;">
-      Selecionado: <strong id="insp-tag-info">-</strong>
+    <div id="ia-resultados-box" class="oculto" style="margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+            <span id="ia-status-texto" style="font-size: 13px; color: #cbd5e1;">Selecione um resultado:</span>
+            <button type="button" onclick="document.getElementById('ia-resultados-box').classList.add('oculto')">Fechar</button>
+        </div>
+        <div id="ia-lista-resultados" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px;"></div>
+    </div>
+</div>
+<!-- BLOCO 2: SETOR DE CELULAR (RAM E ARMAZENAMENTO) + GALERIA DE ATÉ 6 FOTOS -->
+<div id="box-specs-celular" class="box oculto" style="margin: 12px 0; border-color: #f97316 !important;">
+    <h4 style="color: #fb923c !important; margin-bottom: 10px;">📱 Especificações de Celular / Smartphone</h4>
+    <div class="grid-duplo">
+        <div class="campo">
+            <label>Memória RAM</label>
+            <select id="prod-ram">
+                <option value="">Selecione a RAM...</option>
+                <option value="2GB">2 GB</option>
+                <option value="3GB">3 GB</option>
+                <option value="4GB">4 GB</option>
+                <option value="6GB">6 GB</option>
+                <option value="8GB">8 GB</option>
+                <option value="12GB">12 GB</option>
+                <option value="16GB">16 GB</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label>Armazenamento Interno</label>
+            <select id="prod-armazenamento">
+                <option value="">Selecione a Memória Interna...</option>
+                <option value="32GB">32 GB</option>
+                <option value="64GB">64 GB</option>
+                <option value="128GB">128 GB</option>
+                <option value="256GB">256 GB</option>
+                <option value="512GB">512 GB</option>
+                <option value="1TB">1 TB</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="box" style="margin: 12px 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h4 style="color: #ffffff !important; margin: 0;">📸 Galeria de Fotos do Produto (Até 6 Imagens)</h4>
+        <button type="button" onclick="limparGaleria6Fotos()">Limpar Fotos</button>
+    </div>
+    <div id="grid-6-fotos-produto" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;"></div>
+</div>
+
+                        <!-- SEÇÃO 1: 1. CÓDIGO, 2. CATEGORIA, 3. SUBCATEGORIA -->
+                        <div class="form-section-title">1. Identificação e Categorização</div>
+                        <div class="grid-3">
+                            <div class="field-group">
+                                <label>1. Código de Barras / SKU</label>
+                                <input type="text" id="prod-codigo" class="input-premium" placeholder="Ex: 789001">
+                            </div>
+
+                            <div class="field-group" style="position:relative;">
+                                <label>2. Categoria *</label>
+                                <input type="hidden" id="prod-categoria" required>
+                                <button type="button" id="btn-trigger-categoria" class="btn-select-custom" onclick="alternarDropdownCustom('dropdown-lista-categoria')">
+                                    <span id="texto-categoria-selecionada">Selecione uma Categoria...</span>
+                                    <span style="color:#64748b;">▼</span>
+                                </button>
+                                <div id="dropdown-lista-categoria" class="dropdown-custom-painel oculto">
+                                    <div id="itens-dropdown-categoria" class="dropdown-custom-itens"></div>
+                                    <button type="button" class="btn-add-novo-dropdown" onclick="adicionarNovaCategoriaInline()">➕ Adicionar Nova Categoria</button>
+                                </div>
+                            </div>
+
+                            <div class="field-group" style="position:relative;">
+                                <label>3. Subcategoria *</label>
+                                <input type="hidden" id="prod-subcategoria" required>
+                                <button type="button" id="btn-trigger-subcategoria" class="btn-select-custom" onclick="alternarDropdownCustom('dropdown-lista-subcategoria')">
+                                    <span id="texto-subcategoria-selecionada">Selecione uma Subcategoria...</span>
+                                    <span style="color:#64748b;">▼</span>
+                                </button>
+                                <div id="dropdown-lista-subcategoria" class="dropdown-custom-painel oculto">
+                                    <div id="itens-dropdown-subcategoria" class="dropdown-custom-itens"></div>
+                                    <button type="button" class="btn-add-novo-dropdown" onclick="adicionarNovaSubcategoriaInline()">➕ Adicionar Nova Subcategoria</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SEÇÃO 2: 4. NOME, 5. FOTO, 6. VÍDEO -->
+                        <div class="form-section-title" style="margin-top:16px;">2. Nome e Mídia do Produto</div>
+                        <div class="grid-3" style="align-items:center;">
+                            <div class="field-group">
+                                <label>4. Nome do Produto *</label>
+                                <input type="text" id="prod-nome" class="input-premium" required placeholder="Ex: Smartphone Galaxy A15">
+                            </div>
+                            <div class="field-group">
+                                <label>5. Foto do Produto (PC / Celular)</label>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <input type="file" id="prod-foto-arquivo" accept="image/*" onchange="processarUploadFotoProduto(event)" class="input-premium" style="padding:6px; flex:1;">
+                                    <img id="prod-foto-preview" src="https://placehold.co" style="width:46px; height:46px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1;">
+                                </div>
+                            </div>
+                            <div class="field-group">
+                                <label>6. Link do Vídeo (YouTube)</label>
+                                <input type="url" id="prod-video" class="input-premium" placeholder="https://youtube.com...">
+                            </div>
+                        </div>
+                        <!-- SEÇÃO 3: 7. CUSTO, 8. VENDA, 9. VALOR CARNÊ, 10. ENTRADA CARNÊ -->
+                        <div class="form-section-title" style="margin-top:16px;">3. Precificação e Condições no Carnê</div>
+                        <div class="grid-4">
+                            <div class="field-group">
+                                <label>7. Valor de Custo (R$) *</label>
+                                <input type="number" step="0.01" id="prod-custo" class="input-premium" oninput="calcularValoresProduto()" required placeholder="0,00">
+                            </div>
+                            <div class="field-group">
+                                <label>8. Valor de Venda (R$) *</label>
+                                <input type="number" step="0.01" id="prod-valor-venda" class="input-premium" oninput="calcularValoresProduto()" required placeholder="0,00">
+                            </div>
+                            <div class="field-group">
+                                <label>9. Valor no Carnê (R$)</label>
+                                <input type="number" step="0.01" id="prod-valor-carne" class="input-premium" placeholder="0,00">
+                            </div>
+                            <div class="field-group">
+                                <label>10. Valor Entrada Carnê (R$)</label>
+                                <input type="number" step="0.01" id="prod-entrada-carne" class="input-premium" placeholder="0,00">
+                            </div>
+                        </div>
+
+                        <!-- SEÇÃO 4: 11. LUCRO, 12. ESTOQUE ATUAL, 13. ESTOQUE MÍNIMO, 14. LUCRO TOTAL -->
+                        <div class="form-section-title" style="margin-top:16px;">4. Controle de Estoque e Lucratividade</div>
+                        <div class="grid-4">
+                            <div class="field-group">
+                                <label>11. Lucro Unitário (Automático)</label>
+                                <input type="text" id="prod-lucro" class="input-auto-locked" readonly disabled value="R$ 0,00">
+                            </div>
+                            <div class="field-group">
+                                <label>12. Estoque Atual *</label>
+                                <input type="number" id="prod-estoque-atual" class="input-premium" oninput="calcularValoresProduto()" required placeholder="0">
+                            </div>
+                            <div class="field-group">
+                                <label>13. Estoque Mínimo *</label>
+                                <input type="number" id="prod-estoque-minimo" class="input-premium" oninput="calcularValoresProduto()" required placeholder="0">
+                            </div>
+                            <div class="field-group">
+                                <label>14. Lucro Total (Unit. x Estoque)</label>
+                                <input type="text" id="prod-lucro-total" class="input-auto-locked" readonly disabled value="R$ 0,00">
+                            </div>
+                        </div>
+
+                        <div style="margin-top:20px; padding-top:14px; border-top:1px solid #e2e8f0; display:flex; gap:10px; justify-content:flex-end;">
+                            <button type="button" class="btn-premium-ghost" onclick="fecharFormProduto()">Cancelar</button>
+                            <button type="submit" class="btn-premium-primary">💾 Salvar Produto</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- BARRA DE PESQUISA E FILTROS PREMIUM -->
+                <div class="card-premium" style="margin-bottom:20px;">
+                    <div class="grid-3">
+                        <div class="field-group">
+                            <label>🔍 Buscar por Nome ou Código</label>
+                            <input type="text" id="filtro-prod-busca" class="input-premium" oninput="renderizarTabelaProdutos()" placeholder="Digite o nome ou código de barras...">
+                        </div>
+                        <div class="field-group">
+                            <label>📁 Filtrar Categoria</label>
+                            <select id="filtro-prod-categoria" class="input-premium" onchange="atualizarFiltroSubcategoriaLista(); renderizarTabelaProdutos();"></select>
+                        </div>
+                        <div class="field-group">
+                            <label>↳ Filtrar Subcategoria</label>
+                            <select id="filtro-prod-subcategoria" class="input-premium" onchange="renderizarTabelaProdutos()"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTAINER ONDE OS PRODUTOS SERÃO ORGANIZADOS POR CATEGORIA E SUBCATEGORIA -->
+                <div id="container-produtos-agrupados"></div>
+
+                <!-- MODAL PLAYER DE VÍDEO DO YOUTUBE -->
+                <div id="modal-video-produto" class="modal oculto">
+                    <div class="modal-conteudo" style="max-width:680px; border-radius:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <h3 id="titulo-modal-video" style="margin:0;">🎬 Vídeo do Produto</h3>
+                            <button type="button" class="btn-premium-ghost" onclick="fecharModalVideoProduto()">✖ Fechar</button>
+                        </div>
+                        <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px; background:#000;">
+                            <iframe id="iframe-video-produto" src="" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. CAIXA -->
+            <section id="tela-caixa" class="tela">
+                <header class="tela-header">
+                    <h1>Controle de Caixa</h1>
+                    <div class="badge">Caixa #<span id="abertura-id-caixa">1</span></div>
+                </header>
+
+                <div class="box">
+                    <h3>🔓 Abertura de Caixa</h3>
+                    <form id="form-abertura-caixa" onsubmit="abrirCaixa(event)">
+                        <div class="grid-duplo">
+                            <div class="campo">
+                                <label>Responsável pela Abertura</label>
+                                <select id="abertura-responsavel" required></select>
+                            </div>
+                            <div class="campo">
+                                <label>Data e Hora de Abertura</label>
+                                <input type="datetime-local" id="abertura-data" required>
+                            </div>
+                            <div class="campo">
+                                <label>Turno</label>
+                                <select id="abertura-turno">
+                                    <option value="Manhã">Manhã</option>
+                                    <option value="Tarde">Tarde</option>
+                                    <option value="Noite">Noite</option>
+                                    <option value="Integral">Integral</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label>Valor Inicial em Caixa (R$)</label>
+                                <input type="number" id="abertura-valor" step="0.01" value="0.00" required>
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label>Observação de Abertura</label>
+                            <input type="text" id="abertura-obs" placeholder="Opcional">
+                        </div>
+                        <button type="submit" class="btn-primario">🔓 Abrir Caixa</button>
+                    </form>
+                </div>
+
+                <div class="box">
+                    <h3>💸 Lançar Entrada ou Saída no Caixa</h3>
+                    <form id="form-movimento-caixa" onsubmit="registrarMovimentoCaixa(event)">
+                        <div class="grid-duplo">
+                            <div class="campo">
+                                <label>ID Movimento</label>
+                                <input type="text" id="mov-id" readonly>
+                            </div>
+                            <div class="campo">
+                                <label>Caixa Atual</label>
+                                <input type="text" id="mov-id-caixa" readonly>
+                            </div>
+                            <div class="campo">
+                                <label>Tipo de Operação</label>
+                                <select id="mov-operacao" onchange="alternarCamposMovimentoCaixa()">
+                                    <option value="entrada">➕ Entrada no Caixa</option>
+                                    <option value="saida">➖ Saída / Sangria</option>
+                                </select>
+                            </div>
+                            <div class="campo" id="campo-mov-tipo-entrada">
+                                <label>Origem da Entrada</label>
+                                <select id="mov-tipo-entrada">
+                                    <option value="Suprimento / Troco">Suprimento / Troco</option>
+                                    <option value="Pagamento de Cliente">Pagamento de Cliente</option>
+                                    <option value="Outras Entradas">Outras Entradas</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label>Valor (R$)</label>
+                                <input type="number" id="mov-valor" step="0.01" required>
+                            </div>
+                            <div class="campo">
+                                <label>Forma de Pagamento</label>
+                                <select id="mov-forma">
+                                    <option value="Dinheiro">Dinheiro</option>
+                                    <option value="Pix">Pix</option>
+                                    <option value="Cartão">Cartão</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label>Detalhes / Descrição</label>
+                                <input type="text" id="mov-detalhes" placeholder="Ex: Troco inicial, sangria, etc." required>
+                            </div>
+                            <div class="campo">
+                                <label>Comprovante / Ref.</label>
+                                <input type="text" id="mov-comprovante" placeholder="Opcional">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primario">✅ Registrar Movimento</button>
+                    </form>
+                </div>
+
+                <div class="box">
+                    <h3>🔒 Conferência e Fechamento de Caixa</h3>
+                    <form id="form-fechamento-caixa" onsubmit="fecharCaixa(event)">
+                        <div class="grid-duplo">
+                            <div class="campo"><label>Responsável Fechamento</label><select id="fech-responsavel" required></select></div>
+                            <div class="campo"><label>Data/Hora Fechamento</label><input type="datetime-local" id="fech-data-fechamento" required></div>
+                            <div class="campo"><label>Data/Hora Abertura</label><input type="text" id="fech-data-abertura" readonly></div>
+                            <div class="campo"><label>Valor Abertura (R$)</label><input type="text" id="fech-valor-abertura" readonly></div>
+                            <div class="campo"><label>Vendas Dinheiro (R$)</label><input type="text" id="fech-dinheiro" readonly></div>
+                            <div class="campo"><label>Vendas Pix (R$)</label><input type="text" id="fech-pix" readonly></div>
+                            <div class="campo"><label>Vendas Cartão (R$)</label><input type="text" id="fech-cartao" readonly></div>
+                            <div class="campo"><label>Vendas Carnê (R$)</label><input type="text" id="fech-carne" readonly></div>
+                            <div class="campo"><label>Total Vendas à Vista (R$)</label><input type="text" id="fech-sem-carne" readonly></div>
+                            <div class="campo"><label>Entradas Extras (R$)</label><input type="text" id="fech-entradas" readonly></div>
+                            <div class="campo"><label>Saídas / Sangrias (R$)</label><input type="text" id="fech-saidas" readonly></div>
+                            <div class="campo"><label>Descontos Concedidos (R$)</label><input type="text" id="fech-descontos" readonly></div>
+                            <div class="campo"><label>Saldo Total em Caixa (R$)</label><input type="text" id="fech-total-caixa" readonly></div>
+                            <div class="campo"><label>Lucro Total do Caixa (R$)</label><input type="text" id="fech-total-lucro" readonly></div>
+                            <div class="campo"><label>Deixar para Próximo Caixa (R$)</label><input type="number" id="fech-proximo-caixa" step="0.01" value="0.00"></div>
+                            <div class="campo"><label>Observação Fechamento</label><input type="text" id="fech-obs" placeholder="Opcional"></div>
+                        </div>
+                        <div class="campo">
+                            <label>Produtos Vendidos no Turno</label>
+                            <input type="text" id="fech-produtos-vendidos" readonly>
+                        </div>
+                        <button type="submit" class="btn-primario">🔒 Fechar Caixa</button>
+                    </form>
+                </div>
+            </section>
+            <!-- 6. CARNÊS E PARCELAS -->
+            <section id="tela-carnes" class="tela">
+                <header class="tela-header">
+                    <h1>Carnês e Parcelas</h1>
+                </header>
+
+                <div class="cards-grid">
+                    <div class="card"><span>Total a Receber</span><h3 id="carne-resumo-receber">R$ 0,00</h3></div>
+                    <div class="card"><span>Total em Atraso</span><h3 id="carne-resumo-atraso">R$ 0,00</h3></div>
+                    <div class="card"><span>Total Recebido</span><h3 id="carne-resumo-recebido">R$ 0,00</h3></div>
+                </div>
+
+                <div id="box-baixa-parcela" class="box oculto">
+                    <h3>💵 Receber Parcela do Carnê</h3>
+                    <form id="form-baixa-parcela" onsubmit="confirmarBaixaParcela(event)">
+                        <input type="hidden" id="baixa-id-parcela">
+                        <div class="grid-duplo">
+                            <div class="campo"><label>Cliente</label><input type="text" id="baixa-cliente" readonly></div>
+                            <div class="campo"><label>Parcela / Venda</label><input type="text" id="baixa-numero" readonly></div>
+                            <div class="campo"><label>Valor Original (R$)</label><input type="number" id="baixa-original" step="0.01" readonly></div>
+                            <div class="campo"><label>Juros (R$)</label><input type="number" id="baixa-juros" step="0.01" oninput="calcularFinalBaixaParcela()"></div>
+                            <div class="campo"><label>Desconto (R$)</label><input type="number" id="baixa-desconto" step="0.01" value="0" oninput="calcularFinalBaixaParcela()"></div>
+                            <div class="campo"><label>Valor Final Pago (R$)</label><input type="number" id="baixa-valor-pago" step="0.01" readonly></div>
+                            <div class="campo">
+                                <label>Forma de Pagamento</label>
+                                <select id="baixa-forma">
+                                    <option value="Dinheiro">Dinheiro</option>
+                                    <option value="Pix">Pix</option>
+                                    <option value="Cartão">Cartão</option>
+                                </select>
+                            </div>
+                            <div class="campo"><label>Comprovante / Obs.</label><input type="text" id="baixa-comprovante" placeholder="Opcional"></div>
+                        </div>
+                        <div class="botoes-etapa">
+                            <button type="submit" class="btn-primario">✅ Confirmar Recebimento</button>
+                            <button type="button" onclick="fecharBoxBaixaParcela()">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="box">
+                    <div class="filtros-linha">
+                        <input type="text" id="filtro-carne-busca" placeholder="Buscar cliente ou venda..." oninput="renderizarTabelaCarnes()">
+                        <select id="filtro-carne-status" onchange="renderizarTabelaCarnes()">
+                            <option value="todas">Todas as Parcelas</option>
+                            <option value="atrasadas">Atrasadas</option>
+                            <option value="hoje">Vencem Hoje</option>
+                            <option value="pendentes">A Vencer</option>
+                            <option value="pagas">Pagas</option>
+                        </select>
+                    </div>
+                    <table class="tabela-premium">
+                        <thead>
+                            <tr>
+                                <th>Venda</th>
+                                <th>Cliente</th>
+                                <th>Parcela</th>
+                                <th>Vencimento</th>
+                                <th>Valor</th>
+                                <th>Juros</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-carnes"></tbody>
+                    </table>
+                </div>
+            </section>
+
+
+            <!-- 7. SETOR DE VENDEDORES -->
+            <section id="tela-vendedores" class="tela">
+                <header class="tela-header"><h1>Setor de Vendedores</h1></header>
+                <div class="box">
+                    <h3>Cadastro de Vendedor</h3>
+                    <form id="form-vendedor" class="form-grid">
+                        <div class="campo"><label>ID_VENDEDOR</label><input type="text" id="vend-id" readonly></div>
+                        <div class="campo"><label>NOME DO VENDEDOR*</label><input type="text" id="vend-nome" required></div>
+                        <div class="campo"><label>FOTO DO VENDEDOR (Link)</label><input type="text" id="vend-foto"></div>
+                        <div class="campo"><label>WHATSAPP / TELEFONE</label><input type="text" id="vend-whats"></div>
+                        <div class="campo"><label>CARGO / FUNÇÃO</label><input type="text" id="vend-cargo" value="Vendedor"></div>
+                        <div class="campo"><label>COMISSÃO (%)</label><input type="number" id="vend-comissao" step="0.01" value="0"></div>
+                        <div class="campo">
+                            <label>STATUS</label>
+                            <select id="vend-status">
+                                <option value="Ativo">Ativo</option>
+                                <option value="Inativo">Inativo</option>
+                            </select>
+                        </div>
+                        <div class="campo campo-largo">
+                            <button type="submit" class="btn-primario">💾 Salvar Vendedor</button>
+                            <button type="button" onclick="limparFormVendedor()">🧹 Limpar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="detalhes-vendedor-box" class="box oculto">
+                    <h3 id="det-vend-titulo">Desempenho do Vendedor</h3>
+                    <div class="cards-grid">
+                        <div class="card"><span>Quantidade Vendida Total</span><h3 id="det-vend-qtd-total">0</h3></div>
+                        <div class="card"><span>Valor Total Vendido</span><h3 id="det-vend-valor-total">R$ 0,00</h3></div>
+                        <div class="card"><span>Total de Lucro Dado à Empresa</span><h3 id="det-vend-lucro-total">R$ 0,00</h3></div>
+                    </div>
+                    <h4>Produtos Já Vendidos (Qtd e Valor por Produto)</h4>
+                    <div id="det-vend-produtos-fotos" class="galeria-itens"></div>
+                </div>
+
+                <div class="box">
+                    <h3>Equipe Cadastrada</h3>
+                    <table class="tabela">
+                        <thead><tr><th>Foto</th><th>ID</th><th>Nome</th><th>Cargo</th><th>Status</th><th>Ações</th></tr></thead>
+                        <tbody id="tabela-vendedores"></tbody>
+                    </table>
+                </div>
+            </section>
+            <!-- 8. SETOR DE DESPESAS -->
+            <section id="tela-despesas" class="tela">
+                <header class="tela-header"><h1>Cadastro e Controle de Despesas</h1></header>
+                <div class="box">
+                    <h3>Nova Despesa (Rateio Automático no Lucro Diário)</h3>
+                    <form id="form-despesa" class="form-grid">
+                        <div class="campo"><label>ID_DESPESA</label><input type="text" id="desp-id" readonly></div>
+                        <div class="campo"><label>DESCRIÇÃO / NOME*</label><input type="text" id="desp-nome" required></div>
+                        <div class="campo"><label>CATEGORIA</label><input type="text" id="desp-categoria" placeholder="Ex: Aluguel, Energia..."></div>
+                        <div class="campo"><label>VALOR TOTAL DA DESPESA*</label><input type="number" id="desp-valor" step="0.01" required oninput="calcularRateioDespesa()"></div>
+                        <div class="campo">
+                            <label>TIPO DE PERÍODO</label>
+                            <select id="desp-tipo-periodo" onchange="ajustarDiasPadraoDespesa()">
+                                <option value="Por Dia">Por Dia (Escolher dias)</option>
+                                <option value="Por Mês">Por Mês (30 dias)</option>
+                                <option value="Por Ano">Por Ano (365 dias)</option>
+                            </select>
+                        </div>
+                        <div class="campo"><label>QTD DE DIAS DO PERÍODO*</label><input type="number" id="desp-dias" min="1" value="30" oninput="calcularRateioDespesa()"></div>
+                        <div class="campo"><label>DATA DE INÍCIO*</label><input type="date" id="desp-data-inicio" required></div>
+                        <div class="campo"><label>DESCONTO DIÁRIO NO LUCRO</label><input type="number" id="desp-valor-diario" step="0.01" readonly></div>
+                        <div class="campo">
+                            <label>STATUS</label>
+                            <select id="desp-status">
+                                <option value="Pendente">Pendente</option>
+                                <option value="Paga">Paga</option>
+                            </select>
+                        </div>
+                        <div class="campo campo-largo"><button type="submit" class="btn-primario">💾 Salvar Despesa</button></div>
+                    </form>
+                </div>
+
+                <div class="box">
+                    <h3>Despesas Cadastradas</h3>
+                    <table class="tabela">
+                        <thead><tr><th>ID</th><th>Descrição</th><th>Tipo</th><th>Valor Total</th><th>Dias</th><th>Desconto/Dia</th><th>Início</th><th>Status</th><th>Ação</th></tr></thead>
+                        <tbody id="tabela-despesas"></tbody>
+                    </table>
+                </div>
+            </section>
+            <!-- 9. DASHBOARD GERENCIAL -->
+            <section id="tela-dashboard" class="tela">
+                <header class="tela-header">
+                    <h1>Dashboard Gerencial</h1>
+                    <div id="badge-evolucao-empresa" class="badge">NORMAL / ESTÁVEL</div>
+                </header>
+
+                <!-- FILTRO GLOBAL POR PERÍODO -->
+                <div class="box filtros-linha">
+                    <div class="campo"><label>DATA INÍCIO</label><input type="date" id="dash-data-inicio" onchange="atualizarDashboard()"></div>
+                    <div class="campo"><label>DATA FIM</label><input type="date" id="dash-data-fim" onchange="atualizarDashboard()"></div>
+                    <button type="button" onclick="setPeriodoDashboard('hoje')">Hoje</button>
+                    <button type="button" onclick="setPeriodoDashboard('mes')">Este Mês</button>
+                    <button type="button" onclick="setPeriodoDashboard('ano')">Este Ano</button>
+                </div>
+
+                <!-- INDICADORES DE RESULTADO E DESCONTOS -->
+                <div class="cards-grid">
+                    <div class="card"><span>Faturamento Total</span><h3 id="dash-faturamento">R$ 0,00</h3></div>
+                    <div class="card"><span>Lucro Bruto</span><h3 id="dash-lucro-bruto">R$ 0,00</h3></div>
+                    <div class="card"><span>(-) Saídas + Despesas</span><h3 id="dash-descontado">R$ 0,00</h3></div>
+                    <div class="card card-destaque"><span>Lucro Líquido Real</span><h3 id="dash-lucro-liquido">R$ 0,00</h3></div>
+                </div>
+
+                <!-- PATRIMÔNIO E DIVISÃO DOS BANCOS -->
+                <div class="cards-grid">
+                    <div class="card"><span>Patrimônio Total (Estoque)</span><h3 id="dash-patrimonio">R$ 0,00</h3></div>
+                    <div class="card"><span>Reinvestimento 50% (PicPay)</span><h3 id="dash-picpay">R$ 0,00</h3></div>
+                    <div class="card"><span>Pagamento Empresário 50% (Nubank)</span><h3 id="dash-nubank">R$ 0,00</h3></div>
+                    <div class="card"><span>Crescimento Patrimônio (Mercado Pago)</span><h3 id="dash-mercadopago">R$ 0,00</h3></div>
+                    <div class="card"><span>Guardado Despesas / Sobra (C6 Bank)</span><h3 id="dash-c6bank">R$ 0,00</h3></div>
+                </div>
+
+                <!-- GRÁFICOS COM NÚMEROS -->
+                <div class="grid-duplo">
+                    <div class="box"><h3>📊 Divisão de Lucros e Bancos</h3><div id="grafico-bancos" class="grafico-barras"></div></div>
+                    <div class="box"><h3>📈 Evolução da Empresa</h3><div id="grafico-evolucao" class="grafico-barras"></div></div>
+                    <div class="box"><h3>📅 Melhor Dia da Semana</h3><div id="grafico-dias-semana" class="grafico-barras"></div></div>
+                    <div class="box"><h3>⏰ Horário de Pico de Vendas</h3><div id="grafico-horarios" class="grafico-barras"></div></div>
+                </div>
+
+                <!-- RANKINGS DE PRODUTOS (MAIS VENDIDOS E PROMOÇÃO) -->
+                <div class="grid-duplo">
+                    <div class="box"><h3>🏆 Produtos Mais Vendidos</h3><div id="dash-mais-vendidos" class="galeria-itens"></div></div>
+                    <div class="box"><h3>🏷️ Produtos Menos Vendidos (Colocar em Promoção)</h3><div id="dash-menos-vendidos" class="galeria-itens"></div></div>
+                </div>
+            </section>
+        </main>
     </div>
 
-    <label id="lbl-insp-texto">📝 Nome / Texto:</label>
-    <input type="text" id="insp-texto" placeholder="Digite o novo nome ou texto..." oninput="aplicarPreviewVisual()">
-
-    <label>🔍 Pesquisar Ícone (Premium SVG ou Emoji):</label>
-    <input type="text" id="insp-busca-icone" placeholder="Ex: celular, dinheiro, cliente, alerta..." onkeyup="filtrarGaleriaIcones()" style="margin-bottom:6px;">
-    <div id="galeria-icones-inspetor" style="max-height:130px; overflow-y:auto; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:6px; display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;"></div>
-    <div style="display:flex; gap:6px; align-items:center;">
-      <input type="text" id="insp-icone" placeholder="Ícone selecionado..." oninput="aplicarPreviewVisual()" style="flex:1;">
-      <button type="button" class="btn-pequeno" onclick="selecionarIconeInspetor('')" style="background:#f1f5f9;">Limpar</button>
+    <!-- MODAL RÁPIDO ENTRADA/SAÍDA NO PDV -->
+    <div id="modal-caixa-rapido" class="modal oculto">
+        <div class="modal-conteudo box">
+            <h3 id="modal-caixa-titulo">Movimento Rápido no Caixa</h3>
+            <p>Use a aba Caixa ou preencha rapidamente abaixo:</p>
+            <input type="number" id="modal-caixa-valor" step="0.01" placeholder="Valor R$">
+            <input type="text" id="modal-caixa-detalhes" placeholder="Detalhes">
+            <div class="botoes-etapa">
+                <button type="button" onclick="salvarModalCaixaRapido()">Salvar</button>
+                <button type="button" onclick="fecharModalCaixaRapido()">Fechar</button>
+            </div>
+        </div>
     </div>
 
-    <label style="margin-top:10px;">🌈 Cores Premium em Degradê (clique para aplicar):</label>
-    <div id="galeria-degrades-inspetor" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-bottom:8px;"></div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;">
-      <div>
-        <label>🎨 Cor do Texto:</label>
-        <input type="color" id="insp-cor-texto" value="#1e293b" onchange="aplicarPreviewVisual()" style="height:36px; padding:2px;">
-      </div>
-      <div>
-        <label>🖌️ Fundo Sólido:</label>
-        <input type="color" id="insp-cor-fundo" value="#ffffff" onchange="selecionarFundoSolidoInspetor()" style="height:36px; padding:2px;">
-      </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; align-items:end;">
-      <div>
-        <label>🔠 Tamanho da Letra:</label>
-        <select id="insp-tamanho" onchange="aplicarPreviewVisual()">
-          <option value="">Padrão</option>
-          <option value="12px">Pequeno (12px)</option>
-          <option value="14px">Normal (14px)</option>
-          <option value="18px">Médio (18px)</option>
-          <option value="24px">Grande (24px)</option>
-          <option value="32px">Gigante (32px)</option>
-        </select>
-      </div>
-      <div style="padding-bottom:8px;">
-        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px;">
-          <input type="checkbox" id="insp-usar-fundo" onchange="aplicarPreviewVisual()" style="width:auto;">
-          Aplicar Fundo / Degradê
-        </label>
-      </div>
-    </div>
-
-    <div style="margin-top:8px;">
-      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#dc2626; font-weight:bold;">
-        <input type="checkbox" id="insp-ocultar" onchange="aplicarPreviewVisual()" style="width:auto;">
-        🙈 Ocultar este item da tela
-      </label>
-    </div>
-
-    <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
-             <div style="margin:10px 0;">
-      <button type="button" id="btn-ativar-mover-editor" class="btn-primario" style="width:100%; background:#0284c7; margin:0;" onclick="ativarModoMoverEditor()">✋ Mover</button>
-      <div id="aviso-modo-mover" style="display:none; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:6px; padding:6px 8px; font-size:12px; margin-top:6px; text-align:center;">
-        👆 Agora clique no outro campo onde deseja colocar (ou arraste com o dedo/mouse)!
-      </div>
-    </div>
-
-
-      <button type="button" class="btn-primario" style="margin:0;" onclick="salvarEdicaoVisual()">💾 Salvar Alteração</button>
-
-      <button type="button" class="btn-pequeno" style="background:#fee2e2; color:#dc2626;" onclick="resetarElementoVisual()">↩️ Restaurar Este Item</button>
-      <button type="button" class="btn-pequeno" style="background:#fef3c7; color:#92400e;" onclick="mostrarTodosOcultosVisuais()">👁️ Reexibir Itens Ocultos</button>
-    </div>
-  </div>
-
-  <script src="dados.js"></script>
-  <script src="app.js"></script>
+    <script src="dados.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
