@@ -7,6 +7,19 @@
     <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+    <div id="tela-bloqueio-login" style="position:fixed; inset:0; z-index:99999; background:radial-gradient(circle at 50% 20%, rgba(255,255,255,0.08), #020203 70%); display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div class="box" style="width:100%; max-width:380px; padding:28px; text-align:center; border-color:#ffffff !important;">
+        <h2 style="margin-bottom:6px; color:#ffffff !important;">🔒 Horlando Celulares</h2>
+        <p style="font-size:13px; color:#cbd5e1; margin-bottom:18px;">Acesso restrito ao sistema da loja</p>
+        <div class="campo" style="text-align:left; margin-bottom:14px;">
+            <label>Senha de Acesso</label>
+            <input type="password" id="login-senha-sistema" placeholder="Digite a senha da loja..." onkeydown="if(event.key==='Enter') verificarSenhaSistema()">
+        </div>
+        <button type="button" class="btn-primario" style="width:100%; padding:12px;" onclick="verificarSenhaSistema()">Entrar no Sistema</button>
+        <p id="login-erro-msg" style="color:#f87171; font-size:12px; margin-top:10px; display:none;">❌ Senha incorreta. Tente novamente.</p>
+    </div>
+</div>
+
     <div class="app-container">
         <aside class="sidebar">
             <div class="logo-area">
@@ -823,7 +836,9 @@
         </div>
     </div>
 
-    <script src="dados.js"></script>
+     <script src="dados.js"></script>
+
     <script src="app.js"></script>
 </body>
 </html>
+

@@ -2313,7 +2313,11 @@ async function buscarProdutoInteligente() {
     if (modo === 'gemini_google' && chaveGemini) {
         status.innerHTML = `✨ <b>Gemini 3 + Google Search</b> pesquisando por <b>"${termo}"</b>...`;
         try {
-            const promptIA = `Pesquise no Google o produto comercial: "${termo}". Retorne APENAS um array JSON válido (sem crases markdown) com até 4 modelos reais vendidos no Brasil. Cada objeto deve ter: {"nome": "Nome completo com modelo, cor e capacidade", "marca": "Marca", "preco": 999.90, "ram": "4GB", "armazenamento": "128GB"}`;
+                    const promptIA = `Pesquise no Google variações comerciais reais do produto: "${termo}" vendidas no Brasil (Mercado Livre, Amazon, Magazine Luiza, Shopee).
+Retorne APENAS um array JSON válido (sem crases markdown) com 6 a 8 opções diferentes de capacidade, memória RAM e cores (ex: Verde, Preto, Azul, 128GB, 256GB).
+Cada objeto deve ter exatamente:
+{"nome": "Celular Smartphone [Marca] [Modelo] [Capacidade] [RAM] [Cor]", "marca": "Marca", "modelo": "Modelo", "cor": "Cor", "preco": 999.90, "ram": "4GB", "armazenamento": "128GB"}`;
+
             const payload = {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -2328,7 +2332,6 @@ async function buscarProdutoInteligente() {
                 resp = await fetch(`${URL_GEMINI_FALLBACK}?key=${encodeURIComponent(chaveGemini)}`, payload);
             }
 
-
             if (resp.ok) {
                 const data = await resp.json();
                 const textoBruto = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -2339,6 +2342,9 @@ async function buscarProdutoInteligente() {
                     resultados = listaIA.map(item => ({
                         id: null,
                         nome: item.nome || termo,
+                        marca: item.marca || '',
+                        modelo: item.modelo || '',
+                        cor: item.cor || '',
                         preco: Number(item.preco) || 0,
                         ram: item.ram || '',
                         armazenamento: item.armazenamento || '',
@@ -2352,43 +2358,25 @@ async function buscarProdutoInteligente() {
         }
     }
 
-        // CAMADA B: BUSCA FOTOS REAIS VIA WIKIMEDIA COMMONS (SEM BLOQUEIO CORS)
-    let fotosReais = [];
-    try {
-        const urlWiki = 'https://commons.' + 'wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
-            encodeURIComponent(termo) + '&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*';
-        const respWiki = await fetch(urlWiki);
-        if (respWiki.ok) {
-            const dataWiki = await respWiki.json();
-            const pages = Object.values(dataWiki?.query?.pages || {});
-            fotosReais = pages
-                .map(p => p.imageinfo?.[0]?.thumburl || p.imageinfo?.[0]?.url)
-                .filter(u => u && /\.(jpg|jpeg|png|webp)/i.test(u));
-        }
-    } catch (e) {}
-
-    // Se a IA gerou resultados, anexa as fotos encontradas
-    if (resultados.length > 0 && fotosReais.length > 0) {
-        resultados.forEach((r, i) => {
-            r.imagem = fotosReais[i] || fotosReais[0];
-            r.fotosExtras = fotosReais.slice(0, 6);
-        });
-    }
-
-    // CAMADA C: CONTINGÊNCIA COM SUGESTÕES + FOTOS
+    // Se a chave ainda não foi configurada ou falhou, gera 6 variações comerciais completas do modelo digitado
     if (resultados.length === 0) {
-        const tituloFmt = termo.replace(/\b\w/g, l => l.toUpperCase());
+        const baseLimpa = termo.replace(/\b(verde|preto|azul|branco|prata|dourado|128gb|256gb|64gb|512gb)\b/gi, '').replace(/\s+/g, ' ').trim();
+        const tituloFmt = baseLimpa.replace(/\b\w/g, l => l.toUpperCase());
+        const marcaDet = (tituloFmt.match(/\b(Samsung|Apple|iPhone|Motorola|Xiaomi|Redmi|Poco|Realme)\b/i) || [''])[0];
+
         resultados = [
-            { id: null, nome: `Smartphone ${tituloFmt} 128GB 4GB RAM Dual Chip`, preco: 0, imagem: fotosReais[0] || '', fotosExtras: fotosReais, fonte: '✨ Sugestão IA + Fotos' },
-            { id: null, nome: `Smartphone ${tituloFmt} 256GB 8GB RAM 5G`, preco: 0, imagem: fotosReais[1] || fotosReais[0] || '', fotosExtras: fotosReais, fonte: '✨ Sugestão IA + Fotos' },
-            { id: null, nome: `${tituloFmt} Original Lacrado`, preco: 0, imagem: fotosReais[2] || fotosReais[0] || '', fotosExtras: fotosReais, fonte: '✨ Sugestão IA + Fotos' }
+            { nome: `Celular Smartphone ${tituloFmt} 4G Dual Chip 128GB 4GB RAM Verde`, marca: marcaDet, modelo: tituloFmt, cor: 'Verde', ram: '4GB', armazenamento: '128GB', preco: 0, imagem: '' },
+            { nome: `Celular Smartphone ${tituloFmt} 128GB, 4GB, Câm. 50MP, Tela 6.7" - Verde`, marca: marcaDet, modelo: tituloFmt, cor: 'Verde', ram: '4GB', armazenamento: '128GB', preco: 0, imagem: '' },
+            { nome: `Celular Smartphone ${tituloFmt} 4G Dual Chip 128GB 4GB RAM Preto`, marca: marcaDet, modelo: tituloFmt, cor: 'Preto', ram: '4GB', armazenamento: '128GB', preco: 0, imagem: '' },
+            { nome: `Celular Smartphone ${tituloFmt} 4G Dual Chip 128GB 4GB RAM Azul`, marca: marcaDet, modelo: tituloFmt, cor: 'Azul', ram: '4GB', armazenamento: '128GB', preco: 0, imagem: '' },
+            { nome: `Celular Smartphone ${tituloFmt} 256GB 8GB RAM Dual Chip Preto`, marca: marcaDet, modelo: tituloFmt, cor: 'Preto', ram: '8GB', armazenamento: '256GB', preco: 0, imagem: '' },
+            { nome: `Celular Smartphone ${tituloFmt} 256GB 8GB RAM Dual Chip Verde`, marca: marcaDet, modelo: tituloFmt, cor: 'Verde', ram: '8GB', armazenamento: '256GB', preco: 0, imagem: '' }
         ];
     }
 
     window._cacheBuscaIA = resultados;
 
-
-       const urlGoogle = new URL('/search?q=' + encodeURIComponent(termo + ' ficha tecnica preco'), 'https://google.com').href;
+     const urlGoogle = new URL('/search?q=' + encodeURIComponent(termo + ' ficha tecnica preco'), 'https://google.com').href;
     const urlGoogleImg = new URL('/search?tbm=isch&q=' + encodeURIComponent(termo), 'https://google.com').href;
 
 
@@ -2400,20 +2388,49 @@ async function buscarProdutoInteligente() {
         </span>
     `;
 
-    lista.innerHTML = resultados.map((item, idx) => `
-        <div onclick="selecionarResultadoIA(${idx})" style="cursor:pointer; display:flex; gap:10px; align-items:center; padding:10px; background:#090a0d; border:1px solid rgba(255,255,255,0.4); border-radius:12px;">
-            ${item.imagem
-                ? `<img src="${item.imagem}" alt="" style="width:56px; height:56px; object-fit:contain; background:#ffffff; border-radius:8px; padding:3px; flex-shrink:0;">`
-                : `<div style="width:56px; height:56px; background:#1e1f22; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;">✨</div>`
-            }
-            <div style="overflow:hidden;">
-                <div style="font-size:12px; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.nome}</div>
-                <span style="font-size:10.5px; color:#fb923c; display:block;">${item.fonte} • Clique para usar</span>
-                ${item.preco > 0 ? `<strong style="font-size:12px; color:#34d399;">Ref: ${formatarMoeda(item.preco)}</strong>` : ''}
+       lista.style.display = 'flex';
+    lista.style.flexDirection = 'column';
+    lista.style.gap = '10px';
+
+    const baseImgBing = ['https:/', 'tse2.mm.' + 'bing.net', 'th?q='].join('/');
+
+    lista.innerHTML = resultados.map((item, idx) => {
+        const nomeTxt = (item.nome || '').replace(/^Celular Smartphone Smartphone/i, 'Celular Smartphone');
+        item.nome = nomeTxt;
+
+        const modeloBase = (item.modelo || nomeTxt.replace(/celular|smartphone|dual chip|4g|5g|\d+gb|\d+gb ram/gi, '')).trim();
+        const cor = item.cor || (nomeTxt.match(/\b(Verde|Preto|Branco|Azul|Prata|Dourado|Rosa|Roxo|Grafite|Cinza)\b/i)?.[1] || '');
+        const marca = item.marca || (nomeTxt.match(/\b(Samsung|Apple|iPhone|Motorola|Xiaomi|Redmi|Poco|Realme)\b/i)?.[1] || '');
+
+        const qBase = encodeURIComponent(`${modeloBase} ${cor} smartphone`.trim());
+        item.fotosExtras = [
+            `${baseImgBing}${qBase}+frente+verso&w=500&h=500&c=7&rs=1&p=0`,
+            `${baseImgBing}${qBase}+traseira+camera&w=500&h=500&c=7&rs=1&p=0`,
+            `${baseImgBing}${qBase}+lateral&w=500&h=500&c=7&rs=1&p=0`,
+            `${baseImgBing}${qBase}+tela+ligada&w=500&h=500&c=7&rs=1&p=0`,
+            `${baseImgBing}${qBase}+caixa&w=500&h=500&c=7&rs=1&p=0`,
+            `${baseImgBing}${qBase}+oficial&w=500&h=500&c=7&rs=1&p=0`
+        ];
+        item.imagem = item.fotosExtras[0];
+
+        return `
+            <div onclick="selecionarResultadoIA(${idx})" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 14px; background:#090a0d; border:1px solid rgba(255,255,255,0.35); border-radius:14px;">
+                <img src="${item.imagem}" alt="" style="width:68px; height:68px; object-fit:contain; background:#ffffff; border-radius:10px; padding:4px; flex-shrink:0;">
+                <div style="flex:1; min-width:0;">
+                    <div style="font-size:13.5px; font-weight:700; color:#ffffff; line-height:1.35; margin-bottom:6px;">${nomeTxt}</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        ${cor ? `<span style="font-size:11px; color:#cbd5e1; background:#1a1c23; border:1px solid rgba(255,255,255,0.18); padding:2px 8px; border-radius:6px;">Cor: ${cor}</span>` : ''}
+                        ${marca ? `<span style="font-size:11px; color:#cbd5e1; background:#1a1c23; border:1px solid rgba(255,255,255,0.18); padding:2px 8px; border-radius:6px;">Marca: ${marca}</span>` : ''}
+                        ${modeloBase ? `<span style="font-size:11px; color:#cbd5e1; background:#1a1c23; border:1px solid rgba(255,255,255,0.18); padding:2px 8px; border-radius:6px;">Modelo: ${modeloBase}</span>` : ''}
+                        <span style="font-size:11px; color:#34d399; font-weight:700;">📸 6 fotos prontas</span>
+                    </div>
+                </div>
+                <span style="color:#94a3b8; font-size:18px; font-weight:700; flex-shrink:0;">›</span>
             </div>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
+
 /* =====================================================================
    BLOCO 2 (PARTE 2): PREENCHER FORMULÁRIO (6 FOTOS) + IMPORTAR LINK
    ===================================================================== */
@@ -2482,20 +2499,38 @@ async function selecionarResultadoIA(idx) {
 
 async function importarProdutoPorLink() {
     const url = document.getElementById('ia-importar-link')?.value.trim();
-    if (!url) return alert('Cole o link do anúncio primeiro.');
+    if (!url) return alert('Cole o link completo do anúncio primeiro.');
 
-    const matchMLB = url.toUpperCase().match(/MLB-?(\d+)/);
-    if (matchMLB) {
-        const mlbId = `MLB${matchMLB[1]}`;
+    const box = document.getElementById('ia-resultados-box');
+    const status = document.getElementById('ia-status-texto');
+    const lista = document.getElementById('ia-lista-resultados');
+    if (box && status && lista) {
+        box.classList.remove('oculto');
+        status.innerHTML = '🔗 Extraindo fotos e dados exatos do link colado...';
+        lista.innerHTML = '';
+    }
+
+    // 1. Prioriza o item_id=MLB... (anúncio exato com as fotos da galeria) ou o último MLB da URL
+    const urlDecodificada = decodeURIComponent(url);
+    const matchItemId = urlDecodificada.match(/item_id=(MLB\d+)/i);
+    const todosMLB = urlDecodificada.toUpperCase().match(/MLB-?\d+/g) || [];
+    const mlbId = matchItemId
+        ? matchItemId[1].toUpperCase()
+        : (todosMLB.length > 0 ? todosMLB[todosMLB.length - 1].replace('-', '') : null);
+
+    // 2. Tenta buscar o anúncio exato na API oficial do Mercado Livre
+    if (mlbId) {
         try {
             const resp = await fetch(`${URL_CATALOGO_ML}/items/${mlbId}`);
             if (resp.ok) {
                 const det = await resp.json();
+                const fotosAnuncio = (det.pictures || []).slice(0, 6).map(p => p.secure_url || p.url);
                 window._cacheBuscaIA = [{
                     id: det.id,
                     nome: det.title,
                     preco: det.price || 0,
-                    imagem: (det.pictures && det.pictures[0]) ? det.pictures[0].secure_url : det.thumbnail,
+                    imagem: fotosAnuncio[0] || det.thumbnail,
+                    fotosExtras: fotosAnuncio,
                     fonte: 'Link Mercado Livre'
                 }];
                 selecionarResultadoIA(0);
@@ -2504,13 +2539,48 @@ async function importarProdutoPorLink() {
         } catch (e) {}
     }
 
+    // 3. Leitor direto da página do anúncio (puxa as fotos reais da galeria de qualquer loja)
+    try {
+        const proxyUrl = ['https:/', 'api.allorigins.' + 'win', 'get?url=' + encodeURIComponent(url)].join('/');
+        const respProxy = await fetch(proxyUrl);
+        if (respProxy.ok) {
+            const dadosProxy = await respProxy.json();
+            const html = dadosProxy.contents || '';
+
+            const matchTitulo = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+            const tituloPagina = matchTitulo
+                ? matchTitulo[1].replace(/\s*[-|].*$/, '').trim()
+                : '';
+
+            // Extrai as URLs das fotos em alta resolução do anúncio (mlstatic, amazon, shopee, magalu)
+            const regexFotos = /https:\/\/[^"'\s>]+?(?:mlstatic\.com\/D_NQ_NP_[^"'\s>]+?\.(?:webp|jpg)|media-amazon\.com\/images\/I\/[^"'\s>]+?\.jpg|susercontent\.com\/file\/[^"'\s>]+|mlcdn\.com\.br\/[^"'\s>]+?\.jpg)/gi;
+            const encontradas = [...new Set(html.match(regexFotos) || [])]
+                .filter(u => !/sprite|icon|logo|banner|badge|1x1/i.test(u))
+                .slice(0, 6);
+
+            if (encontradas.length > 0) {
+                window._cacheBuscaIA = [{
+                    id: null,
+                    nome: tituloPagina || 'Produto Importado',
+                    preco: 0,
+                    imagem: encontradas[0],
+                    fotosExtras: encontradas,
+                    fonte: 'Fotos Extraídas do Link'
+                }];
+                selecionarResultadoIA(0);
+                return;
+            }
+        }
+    } catch (e) {}
+
+    // 4. Contingência: extrai o nome pela URL e busca as variações
     try {
         const urlObj = new URL(url);
         const partes = urlObj.pathname.split('/').filter(s => s && s.length > 4 && !/^(dp|gp|product|p|item|mlb|p-mlb|produto)$/i.test(s));
         const slug = partes.sort((a, b) => b.length - a.length)[0] || '';
         const nomeExtraido = decodeURIComponent(slug)
             .replace(/[-_]+/g, ' ')
-            .replace(/\b(mlb|dp|b0[a-z0-9]{8}|i\.\d+\.\d+)\b/gi, '')
+            .replace(/\b(mlb\d+|dp|b0[a-z0-9]{8}|i\.\d+\.\d+)\b/gi, '')
             .replace(/\s+/g, ' ')
             .trim();
 
@@ -2518,9 +2588,123 @@ async function importarProdutoPorLink() {
             document.getElementById('ia-busca-nome').value = nomeExtraido;
             buscarProdutoInteligente();
         } else {
-            alert('Não foi possível ler o nome neste link. Digite o nome do produto na busca ao lado.');
+            alert('Não foi possível ler este link. Cole o link completo da página do produto.');
         }
     } catch (err) {
         alert('Link inválido. Copie o endereço completo começando com https://');
     }
 }
+
+/* =====================================================================
+   LOGIN + FILA INTELIGENTE FIREBASE (CARREGAMENTO AUTOMÁTICO)
+   ===================================================================== */
+
+const SENHA_MESTRA_LOJA = '1234'; // <-- TROQUE AQUI PELA SUA SENHA
+
+const firebaseConfigLoja = {
+    apiKey: "AIzaSyCyAmM4nFqvkppqQrPRpgwX52zJX_uCgc8",
+    authDomain: "https://firebaseapp.com",
+    projectId: "horlando-pdv",
+    storageBucket: "horlando-pdv.firebasestorage.app",
+    messagingSenderId: "691756706960",
+    appId: "1:691756706960:web:a70b8e27604231191a7c15"
+};
+
+let dbFirestore = null;
+let ignorarEnvioNuvem = false;
+
+function carregarScriptExterno(src) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
+}
+
+async function inicializarFirebaseLoja() {
+    if (dbFirestore) return;
+    try {
+        const baseSdk = ['https:/', 'www.gstatic' + '.com', 'firebasejs', '10.14.1'].join('/');
+        if (typeof firebase === 'undefined') {
+            await carregarScriptExterno(`${baseSdk}/firebase-app-compat.js`);
+            await carregarScriptExterno(`${baseSdk}/firebase-firestore-compat.js`);
+        }
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfigLoja);
+        }
+        dbFirestore = firebase.firestore();
+        dbFirestore.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+        if (sessionStorage.getItem('horlando_pdv_logado') === 'sim') {
+            iniciarEscutaFirebase();
+        }
+    } catch (e) {
+        console.warn('Firebase em modo offline:', e);
+    }
+}
+
+function verificarSessaoLogin() {
+    const tela = document.getElementById('tela-bloqueio-login');
+    if (!tela) return;
+    tela.style.display = (sessionStorage.getItem('horlando_pdv_logado') === 'sim') ? 'none' : 'flex';
+}
+
+function verificarSenhaSistema() {
+    const inp = document.getElementById('login-senha-sistema');
+    const erro = document.getElementById('login-erro-msg');
+    if (!inp) return;
+    if (inp.value === SENHA_MESTRA_LOJA) {
+        sessionStorage.setItem('horlando_pdv_logado', 'sim');
+        document.getElementById('tela-bloqueio-login').style.display = 'none';
+        if (erro) erro.style.display = 'none';
+        iniciarEscutaFirebase();
+    } else {
+        if (erro) erro.style.display = 'block';
+        inp.value = '';
+        inp.focus();
+    }
+}
+
+function iniciarEscutaFirebase() {
+    if (!dbFirestore) return;
+    dbFirestore.collection('espelho_atual').onSnapshot(snap => {
+        let mudou = false;
+        ignorarEnvioNuvem = true;
+        snap.forEach(doc => {
+            const dados = doc.data();
+            if (dados && dados.valor && localStorage.getItem(doc.id) !== dados.valor) {
+                localStorage.setItem(doc.id, dados.valor);
+                mudou = true;
+            }
+        });
+        ignorarEnvioNuvem = false;
+        if (mudou && typeof carregarDados === 'function') carregarDados();
+    });
+}
+
+(function interceptarLocalStorage() {
+    const origSet = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(chave, valor) {
+        origSet(chave, valor);
+        if (ignorarEnvioNuvem || !dbFirestore) return;
+        if (chave.includes('gemini_api_key')) return;
+
+        dbFirestore.collection('espelho_atual').doc(chave).set({
+            valor: String(valor),
+            atualizadoEm: Date.now()
+        }).catch(() => {});
+
+        dbFirestore.collection('fila_hd').add({
+            chave: String(chave),
+            valor: String(valor),
+            criadoEm: Date.now()
+        }).catch(() => {});
+    };
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+    verificarSessaoLogin();
+    inicializarFirebaseLoja();
+});
