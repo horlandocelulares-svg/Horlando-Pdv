@@ -393,6 +393,15 @@
 
                         <!-- SEÇÃO 2: 4. NOME, 5. FOTO, 6. VÍDEO -->
                         <div class="form-section-title" style="margin-top:16px;">2. Nome e Mídia do Produto</div>
+                        <div class="field-group" style="background:rgba(255,255,255,0.04); padding:12px; border-radius:10px; border:1px dashed rgba(255,255,255,0.28); margin-bottom:12px;">
+    <label style="color:#ffffff !important;">🌐 Buscar Fotos em Todos E-commerces ou Colar Link</label>
+    <div style="display:flex; gap:8px;">
+        <input type="text" id="prod-busca-ecommerce" class="input-premium" placeholder="Digite o nome do produto OU cole o link (ML, Amazon, Magalu, Shopee)...">
+        <button type="button" class="btn-primario" onclick="buscarOuImportarEcommerce()" id="btn-busca-ecommerce">Buscar</button>
+    </div>
+    <div id="galeria-fotos-importadas" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"></div>
+</div>
+
                         <div class="grid-3" style="align-items:center;">
                             <div class="field-group">
                                 <label>4. Nome do Produto *</label>

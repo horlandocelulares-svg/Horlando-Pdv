@@ -2709,3 +2709,57 @@ document.addEventListener('DOMContentLoaded', () => {
     inicializarFirebaseLoja();
 });
 
+async function buscarOuImportarEcommerce() {
+    const inp = document.getElementById('prod-busca-ecommerce');
+    const btn = document.getElementById('btn-busca-ecommerce');
+    const galeria = document.getElementById('galeria-fotos-importadas');
+    const entrada = (inp?.value || '').trim();
+
+    if (!entrada) return alert('Digite o nome do produto ou cole o link de qualquer loja.');
+
+    btn.disabled = true;
+    btn.textContent = 'Buscando...';
+    galeria.innerHTML = '';
+
+    try {
+        const ehLink = /^https?:\/\//i.test(entrada);
+        const caminho = ehLink
+            ? `/extrair-link?url=${encodeURIComponent(entrada)}`
+            : `/buscar-fotos?q=${encodeURIComponent(entrada)}`;
+
+        const resp = await fetch(`http://127.0.0.1:3456${caminho}`);
+        const dados = await resp.json();
+
+        if (!dados.sucesso || !dados.fotos || !dados.fotos.length) {
+            throw new Error(dados.erro || 'Nenhuma foto encontrada.');
+        }
+
+        const campoNome = document.getElementById('prod-nome');
+        if (campoNome) {
+            if (ehLink && dados.titulo) campoNome.value = dados.titulo;
+            else if (!ehLink && !campoNome.value.trim()) campoNome.value = entrada;
+        }
+
+        selecionarFotoImportada(dados.fotos[0]);
+        galeria.innerHTML = dados.fotos.map(foto => `
+            <img src="${foto}" onclick="selecionarFotoImportada('${foto}')"
+                 title="Clique para selecionar esta foto"
+                 style="width:58px; height:58px; object-fit:cover; border-radius:8px; cursor:pointer; border:2px solid #ffffff; background:#fff;">
+        `).join('');
+    } catch (e) {
+        alert('Verifique se o Agente do PC está rodando na partição E:\\.\nDetalhe: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buscar';
+    }
+}
+
+function selecionarFotoImportada(urlFoto) {
+    const preview = document.getElementById('prod-foto-preview');
+    if (preview) {
+        preview.src = urlFoto;
+        preview.style.display = 'block';
+    }
+    if (typeof fotoProdutoAtual !== 'undefined') fotoProdutoAtual = urlFoto;
+    if (typeof fotoBase64Atual !== 'undefined') fotoBase64Atual = urlFoto;
+}
