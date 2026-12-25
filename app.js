@@ -2626,7 +2626,7 @@ function carregarScriptExterno(src) {
 async function inicializarFirebaseLoja() {
     if (dbFirestore) return;
     try {
-        const baseSdk = ['https:/', 'www.gstatic' + '.com', 'firebasejs', '10.14.1'].join('/');
+        const baseSdk = ['https:/', 'www.gstatic' + '.com', 'firebasejs', '10.7.1'].join('/');
         if (typeof firebase === 'undefined') {
             await carregarScriptExterno(`${baseSdk}/firebase-app-compat.js`);
             await carregarScriptExterno(`${baseSdk}/firebase-firestore-compat.js`);
@@ -2635,7 +2635,6 @@ async function inicializarFirebaseLoja() {
             firebase.initializeApp(firebaseConfigLoja);
         }
         dbFirestore = firebase.firestore();
-        dbFirestore.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
         if (sessionStorage.getItem('horlando_pdv_logado') === 'sim') {
             iniciarEscutaFirebase();
@@ -2644,6 +2643,7 @@ async function inicializarFirebaseLoja() {
         console.warn('Firebase em modo offline:', e);
     }
 }
+
 
 function verificarSessaoLogin() {
     const tela = document.getElementById('tela-bloqueio-login');
