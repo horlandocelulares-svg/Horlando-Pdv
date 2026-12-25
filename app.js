@@ -2765,34 +2765,39 @@ function selecionarFotoImportada(urlFoto) {
 }
 
 /* =====================================================================
-   PONTE COM O AGENTE MULTI-ECOMMERCE DO PC (PORTA 3456)
+   PONTE EXCLUSIVA COM O AGENTE DO PC (IMPORTAR LINK SEM MISTURAR BUSCA)
    ===================================================================== */
-async function consultarAgenteEcommerce(entrada) {
-    const ehLink = /^https?:\/\//i.test(entrada);
-    const rota = ehLink
-        ? `/extrair-link?url=${encodeURIComponent(entrada)}`
-        : `/buscar-fotos?q=${encodeURIComponent(entrada)}`;
+async function extrairApenasDoLinkAgente(urlLink) {
+   const baseAgente = ['http:/', '127.0.0.1:3456', 'extrair-link'].join('/');
+const resp = await fetch(`${baseAgente}?url=${encodeURIComponent(urlLink)}`);
 
-    const resp = await fetch(`http://127.0.0.1:3456${rota}`);
     const dados = await resp.json();
     if (!dados.sucesso || !dados.fotos || !dados.fotos.length) {
-        throw new Error(dados.erro || 'Nenhuma foto encontrada.');
+        throw new Error(dados.erro || 'Não foi possível ler o anúncio deste link.');
     }
-    return { ehLink, ...dados };
+    return dados;
 }
 
-function preencherGaleria6Fotos(fotos, titulo, descricao) {
+function aplicarDadosExclusivosDoLink(dados) {
+    // 1. Mantém o campo de busca por nome (esquerda) limpo e fecha resultados antigos
+    const inpBuscaNome = document.querySelector('input[placeholder*="Samsung A07"]');
+    if (inpBuscaNome) inpBuscaNome.value = '';
+    const caixaResultados = document.getElementById('ia-resultados-container') || document.getElementById('resultados-busca-ia');
+    if (caixaResultados) caixaResultados.style.display = 'none';
+
+    // 2. Preenche Nome e Descrição oficiais do anúncio colado
     const campoNome = document.getElementById('prod-nome');
-    if (campoNome && titulo) campoNome.value = titulo;
+    if (campoNome && dados.titulo) campoNome.value = dados.titulo;
 
     const campoDesc = document.getElementById('prod-descricao') || document.getElementById('prod-desc');
-    if (campoDesc && descricao) campoDesc.value = descricao;
+    if (campoDesc && dados.descricao) campoDesc.value = dados.descricao;
 
+    // 3. Preenche exclusivamente até 6 fotos da galeria desse link
     const inputsGaleria = Array.from(document.querySelectorAll('input[type="text"], input[type="url"]'))
-        .filter(inp => inp.closest('[class*="galeria"], [id*="galeria"]') || inp.placeholder?.includes('http') || inp.value?.includes('bing.net'));
+        .filter(inp => inp.closest('[class*="galeria"], [id*="galeria"]') || inp.placeholder?.includes('http'));
 
     inputsGaleria.slice(0, 6).forEach((inp, idx) => {
-        const urlFoto = fotos[idx] || '';
+        const urlFoto = dados.fotos[idx] || '';
         inp.value = urlFoto;
         inp.dispatchEvent(new Event('input', { bubbles: true }));
         inp.dispatchEvent(new Event('change', { bubbles: true }));
@@ -2801,40 +2806,43 @@ function preencherGaleria6Fotos(fotos, titulo, descricao) {
     });
 
     const preview = document.getElementById('prod-foto-preview');
-    if (preview && fotos[0]) {
-        preview.src = fotos[0];
+    if (preview && dados.fotos[0]) {
+        preview.src = dados.fotos[0];
         preview.style.display = 'block';
     }
-    if (typeof fotoProdutoAtual !== 'undefined' && fotos[0]) fotoProdutoAtual = fotos[0];
-    if (typeof fotoBase64Atual !== 'undefined' && fotos[0]) fotoBase64Atual = fotos[0];
+    if (typeof fotoProdutoAtual !== 'undefined' && dados.fotos[0]) fotoProdutoAtual = dados.fotos[0];
+    if (typeof fotoBase64Atual !== 'undefined' && dados.fotos[0]) fotoBase64Atual = dados.fotos[0];
 }
 
-document.addEventListener('click', async (ev) => {
-    const btn = ev.target.closest('button');
-    if (!btn) return;
-    const textoBtn = btn.textContent.trim();
+// Sobrescreve qualquer função antiga ligada ao botão "Importar"
+async function executarImportacaoExclusiva(ev) {
+    if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Importar');
+    const inpLink = btn?.parentElement?.querySelector('input');
+    const url = (inpLink?.value || '').trim();
 
-    if (textoBtn === 'Importar' || btn.id === 'btn-busca-ecommerce') {
-        const container = btn.parentElement;
-        const inp = container?.querySelector('input');
-        const valor = (inp?.value || '').trim();
-        if (!valor) return;
-
-        ev.preventDefault();
-        ev.stopImmediatePropagation();
-
-        const txtOriginal = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'Puxando...';
-
-        try {
-            const res = await consultarAgenteEcommerce(valor);
-            preencherGaleria6Fotos(res.fotos, res.titulo, res.descricao);
-        } catch (e) {
-            alert('Ligue o Agente na partição E:\\ (iniciar-agente-hd.vbs) e tente novamente.\nDetalhe: ' + e.message);
-        } finally {
-            btn.disabled = false;
-            btn.textContent = txtOriginal;
-        }
+    if (!url || !/^https?:\/\//i.test(url)) {
+        return alert('Cole o link completo do anúncio primeiro.');
     }
-}, true);
+
+    const txtOriginal = btn ? btn.textContent : 'Importar';
+    if (btn) { btn.disabled = true; btn.textContent = 'Puxando...'; }
+
+    try {
+        const dados = await extrairApenasDoLinkAgente(url);
+        aplicarDadosExclusivosDoLink(dados);
+    } catch (e) {
+        alert('Verifique se o Agente do PC está ativo (E:\\Agente_Horlando_PDV).\nDetalhe: ' + e.message);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = txtOriginal; }
+    }
+}
+
+// Remove o onclick antigo do botão Importar assim que a página carrega e liga o novo
+document.addEventListener('DOMContentLoaded', () => {
+    const btnImportar = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Importar');
+    if (btnImportar) {
+        btnImportar.removeAttribute('onclick');
+        btnImportar.onclick = executarImportacaoExclusiva;
+    }
+});
