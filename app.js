@@ -2708,3 +2708,4 @@ document.addEventListener('DOMContentLoaded', () => {
     verificarSessaoLogin();
     inicializarFirebaseLoja();
 });
+
